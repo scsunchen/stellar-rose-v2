@@ -5,6 +5,7 @@ uniform float peak,charge,pulse,ignite,gather;
 uniform float grade,glowLevel,exposureLevel;
 uniform float time,waterY,waterReflect;
 uniform vec4 breath;   // x: 呼吸相位，y: 强度包络，z: 相位余弦（随呼吸明暗）
+uniform vec4 palette;  // x: 冷偏/去洋红，y: 背景压黑，z: 饱和度，w: 暖高光（金边）
 uniform vec3 refractionTint,edgeTint;
 uniform vec3 crown;
 vec3 a(float level){
@@ -58,5 +59,18 @@ void main(){
   c=pow(max(c,vec3(0.)),mix(vec3(1.),vec3(1.12,1.135,1.148),grade));
   float v=max(c.r,max(c.g,c.b));
   c*=exposureLevel/(1.+max(0.,exposureLevel-1.)*v);
+  if(palette.x>.001){
+    // 海报配色：冷偏去洋红 → 背景压黑 → 提饱和 → 高光补金
+    c*=mix(vec3(1.),vec3(.80,.94,1.12),palette.x);
+    c=pow(clamp(c,0.,1.),mix(vec3(1.),vec3(1.10,1.04,.96),palette.x));
+    float lum=dot(c,vec3(.2126,.7152,.0722));
+    float low=1.-smoothstep(.02,.42,lum);
+    c*=mix(1.,.52,low*palette.y);
+    c=max(c-.05*palette.y,vec3(0.))/(1.-.05*palette.y);
+    c=clamp(lum+(c-lum)*palette.z,0.,1.);
+    float hi=pow(clamp((max(c.r,max(c.g,c.b))-.55)/.45,0.,1.),1.5);
+    float wm=clamp(c.r-c.b,0.,1.);
+    c+=hi*wm*vec3(palette.w,palette.w*.6,0.);
+  }
   gl_FragColor=vec4(c,1.);
 }

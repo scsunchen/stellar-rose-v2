@@ -50,6 +50,8 @@ function u0(e, t, i) {
       // V2：水面倒影用的水线屏幕高度与强度
       waterY: { value: 0.78 },
       waterReflect: { value: 1 },
+      // 海报配色层（x 冷偏 y 压黑 z 饱和 w 金边），默认关闭=原始配色
+      palette: { value: new ut() },
     }
   function o(J, k) {
     let X = new Ut(
@@ -288,5 +290,8 @@ function u0(e, t, i) {
   }
   // 调试钩子：测试脚本可读取水线、倒影强度与呼吸包络
   window.__roseDebug = { uniforms: s, camera: n, scene: a }
+  window.__roseSetPalette = function (v) {
+    s.palette.value.set(v[0], v[1], v[2], v[3])
+  }
   return { resize: P, render: I, artwork: W }
 }

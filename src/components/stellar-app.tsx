@@ -41,6 +41,7 @@ export function StellarApp() {
   const [mobile, setMobile] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [note, setNote] = useState("");
+  const [tone, setTone] = useState<"origin" | "poster">("origin");
 
   useEffect(() => {
     const saved = readSaved();
@@ -58,7 +59,18 @@ export function StellarApp() {
     onMq();
     mq.addEventListener("change", onMq);
     let dead = false;
-    void mountRoseKernel();
+    let savedTone: "origin" | "poster" = "origin";
+    try {
+      savedTone = localStorage.getItem("stellar-rose-tone") === "poster" ? "poster" : "origin";
+    } catch {
+      /* 忽略 */
+    }
+    setTone(savedTone);
+    void mountRoseKernel().then(() => {
+      if (savedTone !== "poster") return;
+      applyTone("poster");
+      window.setTimeout(() => applyTone("poster"), 1600);
+    });
     const onFs = () => setFs(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     return () => {
@@ -105,6 +117,28 @@ export function StellarApp() {
       window.removeEventListener("blur", onBlur);
     };
   }, [panel, picker]);
+
+  const TONES = {
+    origin: { pal: [0, 0, 0, 0], levels: { mistLevel: 1, floorLevel: 1, galaxyLevel: 1, glowLevel: 1 } },
+    poster: { pal: [0.9, 1.65, 0.9, 0.3], levels: { mistLevel: 0.24, floorLevel: 0.22, galaxyLevel: 0.55, glowLevel: 0.32 } },
+  } as const;
+
+  function applyTone(name: "origin" | "poster") {
+    setTone(name);
+    try {
+      localStorage.setItem("stellar-rose-tone", name);
+    } catch {
+      /* 隐私模式下忽略 */
+    }
+    const win = window as unknown as {
+      __roseSetPalette?: (v: number[]) => void;
+      __roseDebug?: { uniforms: Record<string, { value: number }> };
+    };
+    const conf = TONES[name];
+    win.__roseSetPalette?.([...conf.pal]);
+    const uniforms = win.__roseDebug?.uniforms;
+    if (uniforms) for (const [k, v] of Object.entries(conf.levels)) if (uniforms[k]) uniforms[k].value = v;
+  }
 
   function pushLook(next: Look) {
     lookRef.current = next;
@@ -178,6 +212,14 @@ export function StellarApp() {
           <p>STELLAR ROSE</p>
         </header>
         <div className="tools">
+          <button
+            className="icon-btn"
+            aria-label={tone === "poster" ? "切回星河原色" : "切换到海报深海配色"}
+            aria-pressed={tone === "poster"}
+            onClick={() => applyTone(tone === "poster" ? "origin" : "poster")}
+          >
+            <ToneIcon />
+          </button>
           <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => clickKernel("palette")}>
             <PaletteIcon />
           </button>
@@ -376,6 +418,15 @@ function PaletteIcon() {
       <circle cx="8" cy="10" r="0.8" fill="currentColor" stroke="none" />
       <circle cx="10.2" cy="7.6" r="0.8" fill="currentColor" stroke="none" />
       <circle cx="13.6" cy="7.8" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function ToneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="7.2" />
+      <path d="M12 4.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor" stroke="none" opacity="0.55" />
     </svg>
   );
 }
