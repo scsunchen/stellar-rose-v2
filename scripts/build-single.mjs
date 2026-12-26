@@ -26,8 +26,12 @@ const inline = (code) => {
 }
 
 let html = read('pages/index.html')
-const css = read('assets/index-CXqIXUWD.css')
-const react = inline(read('assets/index-DJXPB_bb.js'))
+// 资源文件名带内容哈希，每次构建都会变，这里按模式从 HTML 里取
+const jsTag = html.match(/<script type="module" crossorigin src="(\/assets\/index-[^"]+\.js)"><\/script>/)
+const cssTag = html.match(/<link rel="stylesheet" crossorigin href="(\/assets\/index-[^"]+\.css)">/)
+if (!jsTag || !cssTag) throw new Error('找不到 bundle 的 script/link 标签')
+const css = read(cssTag[1].replace(/^\//, ''))
+const react = inline(read(jsTag[1].replace(/^\//, '')))
 const kernel = inline(read('kernel/rose-stage.rebuilt.js'))
 const icon = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(root, 'public/kernel/rose-icon.svg'), 'utf8').trim())
 const favicon = 'data:image/svg+xml,' + encodeURIComponent(fs.readFileSync(path.join(root, 'public/favicon.svg'), 'utf8').trim())
@@ -44,14 +48,15 @@ replaceOnce('<link rel="preload" href="/kernel/rose-stage.rebuilt.js" as="script
 // 原来是 head 里的 defer 外链；内联后要放到 body 末尾，保证 document.body 已存在
 replaceOnce('<script src="/kernel/rose-stage.rebuilt.js" defer></script>', '')
 replaceOnce('<script src="/kernel/boot.js" defer></script>', '')
-replaceOnce('<script type="module" crossorigin src="/assets/index-DJXPB_bb.js"></script>', '')
+replaceOnce(jsTag[0], '')
+replaceOnce(cssTag[0], '')
 const scripts = [
   `<script>\n${kernel}\n</script>`,
   `<script>\nwindow.__ROSE_AUDIO_URL__ = ${JSON.stringify(audioUrl)};\n${boot}\n</script>`,
   `<script type="module">\n${react}\n</script>`,
 ].join('\n')
 replaceOnce('</body>', `${scripts}\n</body>`)
-replaceOnce('<link rel="stylesheet" crossorigin href="/assets/index-CXqIXUWD.css">', `<style>\n${css}\n</style>`)
+replaceOnce('</head>', `<style>\n${css}\n</style>\n</head>`)
 
 fs.mkdirSync(path.dirname(out), { recursive: true })
 fs.writeFileSync(out, html)

@@ -28,6 +28,7 @@ src/main.ts
 | 星河 | `05-galaxy.js` + `galaxy-*.glsl` | 程序银河、星尘、轨道与闪烁 |
 | 薄雾 | `06-mist.js` + `mist.*.glsl` | 实例化雾层 |
 | 生长粒子 | `07-particles.js` + `particle.vert.glsl` | 花瓣与茎叶上的流动光点 |
+| 呼吸星尘 | `07b-dust.js` + `dust.vert.glsl` / `dust.frag.glsl` | V2 新增：呼吸时抖落的星尘与落水涟漪，全在顶点着色器计算 |
 | 闪光与镜头光斑 | `08-glints.js` + `sparkle/lens` | glint 与镜头光斑 |
 | 生长与镜头 | `09-animation.js` | `birth` 时间线、开放量、镜头关键帧 |
 | 最终画面 | `10-compositor.js` + `composite-*.glsl` | 折射、深度、背板、bloom、曝光与合成 |
@@ -69,7 +70,10 @@ src/main.ts
 - 改花瓣形态：`02-petal.js` 与 `shaders/petal.vert.glsl`
 - 改花瓣材质：`shaders/petal.frag.glsl`
 - 改曝光、辉光：`10-compositor.js` 与 `shaders/composite-final.frag.glsl`
-- 改手势或动画节奏：`15-interaction.js`、`09-animation.js`
+- 改手势或动画节奏：`15-interaction.js`、`09-animation.js`（V2 双击推近在 `15-interaction.js` 的 `onpointerup`）
+- 改水面质感：`shaders/water.frag.glsl`
+- 改倒影：`shaders/composite-final.frag.glsl` 的倒影段 + `10-compositor.js` 的 `waterY / waterReflect` uniform
+- 改星尘：`07b-dust.js` 与 `shaders/dust.*`
 - 改产品层按钮、分享和页面文案：仍在外层 `src/main.ts / index.html / styles/`
 
 每次修改后必须重新构建并实际截图验证，尤其要检查首屏成品态、调色台和长按绽放，不能只看语法检查通过。

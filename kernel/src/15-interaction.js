@@ -45,6 +45,9 @@ var ga = !1
 var va = !1
 var Hc = 500
 var Mn = 0.46
+var dtTap = 0
+var dtX = 0
+var dtY = 0
 var Vc = 6.4
 var Wc = 12
 var bi = new Map()
@@ -190,8 +193,14 @@ function qc(e) {
       } else ((pt.yaw += i * 0.0078), (pt.pitch = ei(pt.pitch + r * 0.0047, -0.17, 1.04)))
   }),
   (Qt.onpointerup = (e) => {
+    let t0 = bi.get(e.pointerId),
+      tap = !!t0 && !_a && bi.size === 1 && Math.hypot(e.clientX - t0.x, e.clientY - t0.y) < 9,
+      // V2 双击花心：推近 / 退回（pt.zoom 由主循环平滑跟随）
+      dbl = tap && e.timeStamp - dtTap < 420 && Math.hypot(e.clientX - dtX, e.clientY - dtY) < 40
     bi.delete(e.pointerId) &&
-      (_a || _o(e.pointerId, e.timeStamp), e.pointerType !== "mouse" && !bi.size && (pt.hover = 0))
+      (_a || dbl || _o(e.pointerId, e.timeStamp), e.pointerType !== "mouse" && !bi.size && (pt.hover = 0))
+    if (dbl) ((dtTap = 0), Ma(), Sa(), (pt.zoom = pt.zoom > 1.22 ? 1 : 1.92), xa())
+    else if (tap) ((dtTap = e.timeStamp), (dtX = e.clientX), (dtY = e.clientY))
   }),
   (Qt.onpointercancel = (e) => {
     ;(bi.delete(e.pointerId), Ma(), (pt.hover = 0))
@@ -223,10 +232,15 @@ function qc(e) {
     ;(Sa(), Object.assign(pt, ma, { yaw: Math.round(yi.yaw / (2 * Math.PI)) * 2 * Math.PI }))
   }),
   window.addEventListener("keydown", (e) => {
-    document.getElementById("flowerPostcard") ||
-      e.code !== "Space" ||
-      e.target.closest("button:not(#bloom),#atelier,input,textarea,select,dialog,#shareModal") ||
-      (e.preventDefault(), e.repeat || vo("Space", e.timeStamp, !0))
+    if (document.getElementById("flowerPostcard")) return
+    let blocked = e.target.closest("button:not(#bloom),#atelier,input,textarea,select,dialog,#shareModal")
+    // V2：Z 键与双击同效，推近 / 退回
+    if (e.code === "KeyZ" && !e.repeat && !blocked) {
+      ;((pt.zoom = pt.zoom > 1.22 ? 1 : 1.92), xa())
+      return
+    }
+    if (e.code !== "Space" || blocked) return
+    ;(e.preventDefault(), e.repeat || vo("Space", e.timeStamp, !0))
   }),
   window.addEventListener("keyup", (e) => {
     e.code === "Space" && li?.id === "Space" && (e.preventDefault(), _o("Space", e.timeStamp))

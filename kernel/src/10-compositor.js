@@ -47,6 +47,9 @@ function u0(e, t, i) {
       budScale: { value: 1 },
       dissolve: { value: 0 },
       tipWorld: { value: new F() },
+      // V2：水面倒影用的水线屏幕高度与强度
+      waterY: { value: 0.78 },
+      waterReflect: { value: 1 },
     }
   function o(J, k) {
     let X = new Ut(
@@ -64,10 +67,11 @@ function u0(e, t, i) {
   let u = Wt + 3.4,
     p = Wv(s, u, c),
     m = r0(s, h, p),
-    _ = new Wi()
+    _ = new Wi(),
+    Wv2 = new F()
   _.add(h, p, m)
   let g = { ...s, birth: { value: 6.5 } }
-  a.add(l, _, kv(s), Kv(g), $v(g, u), e0(s, u), s0(s))
+  a.add(l, _, kv(s), Kv(g), $v(g, u), e0(s, u), s0(s), Ddust(s))
   let f = new Vt(1, 1, { depthTexture: new or(1, 1) }),
     E = new Vt(1, 1, { minFilter: St, magFilter: St }),
     b = new Vt(1, 1, {
@@ -257,6 +261,10 @@ function u0(e, t, i) {
       -A.z
     ;(A.applyMatrix4(n.projectionMatrix),
       s.crown.value.set(0.5 + 0.5 * A.x, 0.5 + 0.5 * A.y, ie),
+      // V2 倒影：水线（世界 y = Wt 处）在屏幕上的高度，用于镜像取样
+      Wv2.set(0, Wt, 0).project(n),
+      (s.waterY.value = Mt.clamp(0.5 + 0.5 * Wv2.y, 0.05, 0.96)),
+      (s.waterReflect.value = Mt.clamp(1 - ne * 1.5, 0, 1) * Mt.clamp(1 - 0.3 * ct, 0.45, 1)),
       (s.capture.value = !0),
       (s.backplate.value = null),
       (s.behindDepth.value = null),
@@ -278,5 +286,7 @@ function u0(e, t, i) {
       r.setRenderTarget(X),
       r.render(y, T))
   }
+  // 调试钩子：测试脚本可读取水线、倒影强度与呼吸包络
+  window.__roseDebug = { uniforms: s, camera: n, scene: a }
   return { resize: P, render: I, artwork: W }
 }

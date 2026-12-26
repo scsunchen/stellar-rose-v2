@@ -88,6 +88,21 @@
       "symbol": "h0",
       "file": "kernel/shaders/fullscreen.vert.glsl",
       "bytes": 92
+    },
+    {
+      "symbol": "Wv",
+      "file": "kernel/shaders/water.frag.glsl",
+      "bytes": 0
+    },
+    {
+      "symbol": "Kd",
+      "file": "kernel/shaders/dust.vert.glsl",
+      "bytes": 0
+    },
+    {
+      "symbol": "Kf",
+      "file": "kernel/shaders/dust.frag.glsl",
+      "bytes": 0
     }
   ],
   "modules": [
@@ -188,6 +203,10 @@
           ]
         }
       ]
+    },
+    {
+      "file": "07b-dust.js",
+      "title": "呼吸星尘与落水涟漪"
     },
     {
       "file": "08-glints.js",

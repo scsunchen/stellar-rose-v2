@@ -37,7 +37,7 @@ export function StellarApp() {
   const [sound, setSound] = useState(false);
   const [fs, setFs] = useState(false);
   const [label, setLabel] = useState("重新生长");
-  const [hint, setHint] = useState("拖动旋转 · 滚轮缩放");
+  const [hint, setHint] = useState("拖动旋转 · 滚轮缩放 · 双击推近");
   const [mobile, setMobile] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [note, setNote] = useState("");
@@ -52,7 +52,7 @@ export function StellarApp() {
       window.matchMedia("(pointer: coarse)").matches ||
       window.matchMedia("(hover: none)").matches ||
       navigator.maxTouchPoints > 0;
-    setHint(coarse ? "拖动旋转 · 双指缩放" : "拖动旋转 · 滚轮缩放");
+    setHint(coarse ? "拖动旋转 · 双击推近" : "拖动旋转 · 滚轮缩放 · 双击推近");
     const mq = window.matchMedia("(max-width: 760px)");
     const onMq = () => setMobile(mq.matches);
     onMq();

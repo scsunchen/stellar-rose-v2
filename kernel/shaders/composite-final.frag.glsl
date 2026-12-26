@@ -3,6 +3,7 @@ uniform vec2 resolution,heart;
 uniform sampler2D picture;
 uniform float peak,charge,pulse,ignite,gather;
 uniform float grade,glowLevel,exposureLevel;
+uniform float time,waterY,waterReflect;
 uniform vec3 refractionTint,edgeTint;
 uniform vec3 crown;
 vec3 a(float level){
@@ -13,6 +14,21 @@ void main(){
   vec2 p=(uvScreen-heart)*vec2(resolution.x/resolution.y,1.);
   vec3 c=texture2D(picture,uvScreen).rgb;
   vec3 d=c;
+  // 水面倒影：以水线为轴做近场镜像（花茎、下层花瓣与基部辉光），再叠一层花冠辉光在水面拉出的光柱
+  float wdep=waterY-uvScreen.y;
+  if(waterReflect>.001&&wdep>0.){
+    float rip=sin(wdep*52.-time*1.6+uvScreen.x*13.)*.6+sin(wdep*23.+time*.9)*.4;
+    vec2 ruv=vec2(uvScreen.x+(rip*.0042+.0018*sin(uvScreen.x*23.+time*.5))*min(wdep*6.,1.),
+                  waterY+wdep*1.04);
+    vec3 refl=min(texture2D(picture,clamp(ruv,vec2(.002),vec2(.998))).rgb,vec3(.78));
+    float lum=max(refl.r,max(refl.g,refl.b));
+    float keep=smoothstep(.05,.30,lum);
+    float k=exp(-wdep*2.7)*waterReflect*(.18+.82*keep);
+    c=mix(c,refl*vec3(.55,.70,1.)+c*.2,k*.44);
+    float dx=(uvScreen.x-crown.x)/max(crown.z*1.45,.02);
+    float halo=exp(-dx*dx)*exp(-wdep*3.1)*(.62+.38*rip);
+    c+=mix(vec3(.34,.66,1.),vec3(1.,.82,.58),.3)*halo*waterReflect*.11;
+  }
   vec3 e=refractionTint-vec3(87.,206.,255.)/255.;
   vec3 f=edgeTint-vec3(255.,210.,150.)/255.;
   float s=clamp(log2(resolution.y/900.),-.83,1.44);
