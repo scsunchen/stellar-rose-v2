@@ -94,6 +94,9 @@
   z-index: 6;
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: calc(100% - 220px);
   pointer-events: auto;
   transition: right 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -441,8 +444,17 @@
     right: max(16px, env(safe-area-inset-right));
   }
   .icon-btn {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
+  }
+  .tools {
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100% - 148px);
+  }
+  .brand h1 {
+    font-size: 20px;
   }
   .hint {
     left: 50%;
@@ -494,5 +506,95 @@
 @media (prefers-reduced-motion: reduce) {
   .panel {
     transition: none;
+  }
+}
+
+/* 极简加载态：黑场上一行标题与一道呼吸光条 */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #0a1330 0%, #04060d 62%, #02030a 100%);
+  transition: opacity 900ms ease;
+  pointer-events: none;
+}
+.boot.done {
+  opacity: 0;
+}
+.boot-inner {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+.boot-mark {
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.34em;
+  color: rgba(243, 239, 230, 0.82);
+  animation: bootIn 1600ms ease both;
+}
+.boot-bar {
+  width: 116px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-champagne), transparent);
+  animation: bootSweep 1500ms ease-in-out infinite;
+  opacity: 0.75;
+}
+@keyframes bootSweep {
+  0% {
+    transform: scaleX(0.24);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scaleX(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleX(0.24);
+    opacity: 0.25;
+  }
+}
+@keyframes bootIn {
+  from {
+    opacity: 0;
+    letter-spacing: 0.5em;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 手机横屏：HUD 重排，主体留白更松 */
+@media (orientation: landscape) and (max-height: 520px) {
+  .brand {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(14px, env(safe-area-inset-left));
+  }
+  .brand h1 {
+    font-size: 16px;
+    letter-spacing: 0.16em;
+  }
+  .brand p {
+    display: none;
+  }
+  .tools {
+    top: max(8px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+  .hint {
+    display: none;
+  }
+  .grow-wrap {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+  .reset {
+    bottom: max(8px, env(safe-area-inset-bottom));
   }
 }

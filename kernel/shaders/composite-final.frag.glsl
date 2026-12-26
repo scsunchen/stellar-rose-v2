@@ -5,7 +5,8 @@ uniform float peak,charge,pulse,ignite,gather;
 uniform float grade,glowLevel,exposureLevel;
 uniform float time,waterY,waterReflect;
 uniform vec4 breath;   // x: 呼吸相位，y: 强度包络，z: 相位余弦（随呼吸明暗）
-uniform vec4 palette;  // x: 冷偏/去洋红，y: 背景压黑，z: 饱和度，w: 暖高光（金边）
+uniform vec4 palette;
+uniform vec4 touch;    // xy 触点 uv，z 强度（按压/轻触的局部暖光）  // x: 冷偏/去洋红，y: 背景压黑，z: 饱和度，w: 暖高光（金边）
 uniform vec3 refractionTint,edgeTint;
 uniform vec3 crown;
 vec3 a(float level){
@@ -74,6 +75,12 @@ void main(){
     float hi=pow(clamp((max(c.r,max(c.g,c.b))-.55)/.45,0.,1.),1.5);
     float wm=clamp(c.r-c.b,0.,1.);
     c+=hi*wm*vec3(palette.w,palette.w*.6,0.);
+  }
+  if(touch.z>.003){
+    vec2 tp=(touch.xy-heart)*vec2(resolution.x/resolution.y,1.);
+    float rad=.072+.15*(1.-clamp(touch.z,0.,1.));
+    float gl=exp(-dot(p-tp,p-tp)/(rad*rad));
+    c+=(1.-c)*vec3(1.,.76,.44)*gl*clamp(touch.z,0.,1.)*.62;
   }
   gl_FragColor=vec4(c,1.);
 }

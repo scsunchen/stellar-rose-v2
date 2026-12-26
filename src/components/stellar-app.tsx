@@ -45,6 +45,8 @@ export function StellarApp() {
   const [savedOk, setSavedOk] = useState(false);
   const [note, setNote] = useState("");
   const [tone, setTone] = useState<Tone>("galaxy");
+  const [booted, setBooted] = useState(false);
+  const [savedShot, setSavedShot] = useState(false);
 
   useEffect(() => {
     const saved = readSaved();
@@ -69,11 +71,43 @@ export function StellarApp() {
     } catch {
       /* 忽略 */
     }
+    try {
+      const shared = new URLSearchParams(location.search).get("tone");
+      if (shared === "origin" || shared === "sea" || shared === "galaxy") savedTone = shared;
+    } catch {
+      /* 忽略 */
+    }
     setTone(savedTone);
     void mountRoseKernel().then(() => {
       applyTone(savedTone);
       window.setTimeout(() => applyTone(savedTone), 1600);
+      window.setTimeout(() => setBooted(true), 900);
     });
+
+    // 陀螺仪微视差：首次触摸时（iOS 需手势内）申请权限
+    const win = window as unknown as {
+      __roseTilt?: { x: number; y: number };
+      DeviceOrientationEvent?: { requestPermission?: () => Promise<string> };
+    };
+    const onOrient = (e: DeviceOrientationEvent) => {
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+      win.__roseTilt = { x: clamp((e.gamma ?? 0) / 40), y: clamp(-((e.beta ?? 45) - 45) / 40) };
+    };
+    let listening = false;
+    const listen = () => {
+      if (listening) return;
+      listening = true;
+      window.addEventListener("deviceorientation", onOrient);
+    };
+    const askTilt = () => {
+      const api = win.DeviceOrientationEvent;
+      if (api && typeof api.requestPermission === "function") {
+        void api.requestPermission().then((state) => state === "granted" && listen()).catch(() => undefined);
+      } else {
+        listen();
+      }
+    };
+    window.addEventListener("pointerdown", askTilt, { once: true });
     const onFs = () => setFs(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
     return () => {
@@ -150,6 +184,14 @@ export function StellarApp() {
       __roseDebug?: { uniforms: Record<string, { value: number }> };
     };
     const conf = TONES[name];
+    try {
+      const url = new URL(location.href);
+      if (name === "galaxy") url.searchParams.delete("tone");
+      else url.searchParams.set("tone", name);
+      history.replaceState(null, "", url.toString());
+    } catch {
+      /* 忽略 */
+    }
     win.__roseSetPalette?.([...conf.pal]);
     win.__roseSetSky?.([...conf.sky]);
     const uniforms = win.__roseDebug?.uniforms;
@@ -220,8 +262,21 @@ export function StellarApp() {
     if (press.long) engineRef.current?.cancelHold();
   }
 
+  function saveWallpaper() {
+    const shot = (window as unknown as { __roseShot?: (t?: string) => string | null }).__roseShot?.("image/png");
+    if (!shot) return;
+    const a = document.createElement("a");
+    a.href = shot;
+    a.download = `星河玫瑰-${tone}-${Date.now()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setSavedShot(true);
+    window.setTimeout(() => setSavedShot(false), 1800);
+  }
+
   return (
-    <main className={panel ? "stage panel-open" : "stage"}>
+    <main className={panel ? "stage panel-open" : "stage"} onPointerDown={() => navigator.vibrate?.(6)}>
       <div className="hud">
         <header className="brand">
           <h1>星河玫瑰</h1>
@@ -253,11 +308,20 @@ export function StellarApp() {
           >
             {sound ? <VolumeIcon /> : <MuteIcon />}
           </button>
+          <button className="icon-btn" aria-label="保存壁纸" onClick={saveWallpaper}>
+            {savedShot ? <CheckIcon /> : <DownloadIcon />}
+          </button>
           <button className="icon-btn" aria-label={fs ? "退出全屏" : "全屏"} onClick={() => void toggleFullscreen()}>
             <FullIcon />
           </button>
         </div>
         <p className="hint">{hint}</p>
+      </div>
+      <div className={booted ? "boot done" : "boot"} aria-hidden={booted}>
+        <div className="boot-inner">
+          <span className="boot-mark">星河玫瑰</span>
+          <span className="boot-bar" />
+        </div>
       </div>
       <aside className={panel ? "panel open" : "panel"} aria-hidden={!panel}>
         <h2>光影调色</h2>
@@ -471,6 +535,24 @@ function FullIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4" />
+    </svg>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 4v10" />
+      <path d="M8.4 10.6L12 14.2l3.6-3.6" />
+      <path d="M5 17.4h14" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5.6 12.6l4.2 4.2 8.6-9" />
     </svg>
   );
 }

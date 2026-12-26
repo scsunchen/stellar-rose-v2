@@ -8,7 +8,7 @@ var l0 = __roseShaders.l0
 var c0 = __roseShaders.c0
 var h0 = __roseShaders.h0
 function u0(e, t, i) {
-  let r = new Av({ canvas: e, alpha: !1, powerPreference: "high-performance" }),
+  let r = new Av({ canvas: e, alpha: !1, powerPreference: "high-performance", preserveDrawingBuffer: !0 }),
     a = new Au(),
     n = new ni(31.4, 1, 0.1, 90),
     s = {
@@ -54,6 +54,8 @@ function u0(e, t, i) {
       palette: { value: new ut() },
       // 银河带（x 强度 y 宽度 z 星点 w 去紫压黑），默认关闭
       sky: { value: new ut() },
+      // 触点暖光（xy 屏幕 uv，z 强度）
+      touch: { value: new ut() },
     }
   function o(J, k) {
     let X = new Ut(
@@ -146,6 +148,7 @@ function u0(e, t, i) {
     }
   }
   function I(J, k, X = null) {
+    s.touch.value.z *= 0.945
     let {
         time: $,
         open: ve,
@@ -297,6 +300,18 @@ function u0(e, t, i) {
   }
   window.__roseSetSky = function (v) {
     s.sky.value.set(v[0], v[1], v[2], v[3])
+  }
+  // 触点暖光：x/y 为屏幕 uv（0..1），s 为强度
+  window.__roseGlowAt = function (x, y, k) {
+    s.touch.value.set(x, y, k === undefined ? 1 : k, 0)
+  }
+  // 截取当前画面（renderer 已开启 preserveDrawingBuffer）
+  window.__roseShot = function (type, quality) {
+    try {
+      return r.domElement.toDataURL(type || "image/png", quality || 0.95)
+    } catch (err) {
+      return null
+    }
   }
   return { resize: P, render: I, artwork: W }
 }

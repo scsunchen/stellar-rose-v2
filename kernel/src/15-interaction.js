@@ -177,6 +177,7 @@ function qc(e) {
     (Qt.setPointerCapture(e.pointerId),
     bi.set(e.pointerId, { x: e.clientX, y: e.clientY }),
     qc(e),
+    window.__roseGlowAt && window.__roseGlowAt(e.clientX / innerWidth, 1 - e.clientY / innerHeight, 0.85),
     (_a = bi.size > 1),
     _a ? (Sa(), Ma(), (yn = jc())) : it === "idle" && vo(e.pointerId, e.timeStamp, !1))
 }),
