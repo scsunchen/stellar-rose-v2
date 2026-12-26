@@ -4,6 +4,7 @@ uniform sampler2D picture;
 uniform float peak,charge,pulse,ignite,gather;
 uniform float grade,glowLevel,exposureLevel;
 uniform float time,waterY,waterReflect;
+uniform vec4 breath;   // x: 呼吸相位，y: 强度包络，z: 相位余弦（随呼吸明暗）
 uniform vec3 refractionTint,edgeTint;
 uniform vec3 crown;
 vec3 a(float level){
@@ -36,10 +37,13 @@ void main(){
   vec3 i=.18*h*h+.23*soft*soft+.16*wide;
   c+=(1.-c)*i*mix(.85+.32*peak+.22*charge,.51+.15*peak+.08*charge,grade);
   float j=length(p);
-  float k=exp(-j/(.043+.28*crown.z));
+  // 花心随呼吸轻微涨缩与明暗：吸气最亮并多一圈薄光，呼气收暗
+  float hb=1.+.46*breath.z;
+  float k=exp(-j/((.043+.28*crown.z)*(1.+.06*breath.z)));
   float l=peak*exp(-pow(abs(pulse-.12)*8.,2.));
   vec3 m=mix(vec3(.05,.70,1.)+.5*e,vec3(.82,.42,.105)+.48*f,grade);
-  c+=(1.-c)*max(m,vec3(0.))*k*(.16+.09*peak+.33*charge+.15*ignite+.07*gather+.14*l);
+  c+=(1.-c)*max(m,vec3(0.))*k*(.16+.09*peak+.33*charge+.15*ignite+.07*gather+.14*l)*hb;
+  c+=(1.-c)*mix(vec3(.34,.72,1.),vec3(1.,.74,.42),.18)*k*smoothstep(.55,1.,breath.z)*.10;
   float n=j-(.66+.69*crown.z)*pulse;
   float o=.68*exp(-n*n*1500.)+.32*exp(-n*n*132.);
   vec3 q=mix((vec3(.18,.62,1.)+.5*e)*.34,(vec3(1.,.64,.32)+.48*f)*.14,grade);
