@@ -67,6 +67,9 @@ void main(){
     float low=1.-smoothstep(.02,.42,lum);
     c*=mix(1.,.52,low*palette.y);
     c=max(c-.05*palette.y,vec3(0.))/(1.-.05*palette.y);
+    // 洋红（粉紫）去饱和：深夜模式里把底光收成中性月光，不伤金色高光
+    float mag=clamp(min(c.r,c.b)-c.g,0.,1.);
+    c=mix(c,vec3(dot(c,vec3(.2126,.7152,.0722)))*vec3(.94,.98,1.06),clamp(mag*palette.y*1.7,0.,.85));
     c=clamp(lum+(c-lum)*palette.z,0.,1.);
     float hi=pow(clamp((max(c.r,max(c.g,c.b))-.55)/.45,0.,1.),1.5);
     float wm=clamp(c.r-c.b,0.,1.);

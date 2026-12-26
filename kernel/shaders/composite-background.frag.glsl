@@ -4,6 +4,7 @@ uniform float grade;
 uniform vec3 petalTint,refractionTint;
 uniform vec2 resolution,heart;
 uniform vec3 crown,backlight;
+uniform vec4 sky;   // x: 银河带强度，y: 带宽倍数，z: 带内星点，w: 背景压黑去紫
 float a(vec2 p){
   vec3 v=fract(p.xyx*vec3(.1031,.1030,.0973));
   v+=dot(v,v.yzx+33.33);
@@ -67,6 +68,35 @@ void main(){
   J+=R*(O+.39*Q)*(.55+.68*M)*T*smoothstep(.40,.65,k);
   J+=vec3(.06,.20,.43)*exp(-length(p)*5.)*(peak+.5*charge);
   J=mix(J,J*vec3(.18,.17,.16)+vec3(.044,.027,.009)*H*G,grade);
+  if(sky.x>.001){
+    // —— 银河：一条斜贯画面的主带，核心暖白、中段蓝、两端紫与青，带内有暗尘埃与细碎星
+    vec2 dir=normalize(vec2(1.,-.40));
+    vec2 nrm=vec2(-dir.y,dir.x);
+    float t=dot(p,dir);
+    float d=dot(p,nrm)-(.175+.075*t+.05*sin(t*1.9+.7));
+    float w=(.052+.010*sin(t*1.6+1.2))*sky.y;
+    float core=exp(-pow(d/w,2.)*1.7);
+    float halo=exp(-pow(d/(w*3.4),2.));
+    float dn=e(vec2(t*7.3+3.1,d*24.));
+    float lane=1.-.62*smoothstep(.44,.74,dn);
+    float grain=e(vec2(t*31.,d*44.+2.7));
+    vec3 violet=vec3(.60,.34,.96),blue=vec3(.33,.54,1.),warm=vec3(1.,.93,.86),teal=vec3(.22,.82,.88),pink=vec3(.99,.64,.84);
+    vec3 col=mix(violet,blue,smoothstep(-.75,.35,t));
+    col=mix(col,warm,pow(clamp(core,0.,1.),2.4)*.62);
+    col=mix(col,teal,smoothstep(.55,.98,.5+.5*sin(t*2.1+2.2))*.18);
+    col=mix(col,pink,smoothstep(.45,1.1,abs(d)/max(w,.001))*.26);
+    vec3 band=col*(core*.62+halo*.22)*lane*(.55+.85*grain);
+    // 带内细碎星：格内圆点，避免方块
+    vec2 gp=p*vec2(210.,250.);
+    vec2 cid=floor(gp), fp=fract(gp)-.5;
+    float rnd=a(cid+7.);
+    float rad=.045+.13*pow(rnd,7.);
+    float st=smoothstep(rad,0.,length(fp))*step(.84,rnd);
+    band+=vec3(.90,.95,1.)*st*(.35+.65*core)*(.5+halo)*2.6*sky.z;
+    // 去紫压黑：往深空蓝收，再叠银河
+    J=mix(J,vec3(.010,.016,.040)*J*4.+vec3(.004,.007,.018),sky.w*.85);
+    J+=band*sky.x;
+  }
   J+=.32*J.b*(petalTint-vec3(40.,91.,218.)/255.);
   vec3 U=mix(vec3(1.),vec3(.73,.405,.285),grade);
   U+=.22*(refractionTint-vec3(87.,206.,255.)/255.);

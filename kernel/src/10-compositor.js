@@ -52,6 +52,8 @@ function u0(e, t, i) {
       waterReflect: { value: 1 },
       // 海报配色层（x 冷偏 y 压黑 z 饱和 w 金边），默认关闭=原始配色
       palette: { value: new ut() },
+      // 银河带（x 强度 y 宽度 z 星点 w 去紫压黑），默认关闭
+      sky: { value: new ut() },
     }
   function o(J, k) {
     let X = new Ut(
@@ -292,6 +294,9 @@ function u0(e, t, i) {
   window.__roseDebug = { uniforms: s, camera: n, scene: a }
   window.__roseSetPalette = function (v) {
     s.palette.value.set(v[0], v[1], v[2], v[3])
+  }
+  window.__roseSetSky = function (v) {
+    s.sky.value.set(v[0], v[1], v[2], v[3])
   }
   return { resize: P, render: I, artwork: W }
 }

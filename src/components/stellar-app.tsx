@@ -23,6 +23,9 @@ const CHANNELS = [
 
 type Channel = (typeof CHANNELS)[number]["key"];
 
+type Tone = "galaxy" | "sea" | "origin";
+const NEXT_TONE: Record<Tone, Tone> = { galaxy: "origin", origin: "sea", sea: "galaxy" };
+
 export function StellarApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<StellarEngine | null>(null);
@@ -41,7 +44,7 @@ export function StellarApp() {
   const [mobile, setMobile] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [note, setNote] = useState("");
-  const [tone, setTone] = useState<"origin" | "poster">("origin");
+  const [tone, setTone] = useState<Tone>("galaxy");
 
   useEffect(() => {
     const saved = readSaved();
@@ -59,17 +62,17 @@ export function StellarApp() {
     onMq();
     mq.addEventListener("change", onMq);
     let dead = false;
-    let savedTone: "origin" | "poster" = "origin";
+    let savedTone: Tone = "galaxy";
     try {
-      savedTone = localStorage.getItem("stellar-rose-tone") === "poster" ? "poster" : "origin";
+      const raw = localStorage.getItem("stellar-rose-tone");
+      if (raw === "origin" || raw === "sea" || raw === "galaxy") savedTone = raw;
     } catch {
       /* 忽略 */
     }
     setTone(savedTone);
     void mountRoseKernel().then(() => {
-      if (savedTone !== "poster") return;
-      applyTone("poster");
-      window.setTimeout(() => applyTone("poster"), 1600);
+      applyTone(savedTone);
+      window.setTimeout(() => applyTone(savedTone), 1600);
     });
     const onFs = () => setFs(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFs);
@@ -118,12 +121,23 @@ export function StellarApp() {
     };
   }, [panel, picker]);
 
-  const TONES = {
-    origin: { pal: [0, 0, 0, 0], levels: { mistLevel: 1, floorLevel: 1, galaxyLevel: 1, glowLevel: 1 } },
-    poster: { pal: [0.9, 1.65, 0.9, 0.3], levels: { mistLevel: 0.24, floorLevel: 0.22, galaxyLevel: 0.55, glowLevel: 0.32 } },
-  } as const;
+  const TONES: Record<Tone, { name: string; pal: number[]; sky: number[]; levels: Record<string, number> }> = {
+    galaxy: {
+      name: "银河秘境",
+      pal: [0.55, 1.2, 0.98, 0.34],
+      sky: [1.5, 1.35, 1.4, 1.0],
+      levels: { mistLevel: 0.22, floorLevel: 0.06, galaxyLevel: 0.55, glowLevel: 0.28 },
+    },
+    sea: {
+      name: "海报深海",
+      pal: [0.9, 1.65, 0.9, 0.3],
+      sky: [0, 0, 0, 0],
+      levels: { mistLevel: 0.24, floorLevel: 0.22, galaxyLevel: 0.55, glowLevel: 0.32 },
+    },
+    origin: { name: "星河原色", pal: [0, 0, 0, 0], sky: [0, 0, 0, 0], levels: { mistLevel: 1, floorLevel: 1, galaxyLevel: 1, glowLevel: 1 } },
+  };
 
-  function applyTone(name: "origin" | "poster") {
+  function applyTone(name: Tone) {
     setTone(name);
     try {
       localStorage.setItem("stellar-rose-tone", name);
@@ -132,10 +146,12 @@ export function StellarApp() {
     }
     const win = window as unknown as {
       __roseSetPalette?: (v: number[]) => void;
+      __roseSetSky?: (v: number[]) => void;
       __roseDebug?: { uniforms: Record<string, { value: number }> };
     };
     const conf = TONES[name];
     win.__roseSetPalette?.([...conf.pal]);
+    win.__roseSetSky?.([...conf.sky]);
     const uniforms = win.__roseDebug?.uniforms;
     if (uniforms) for (const [k, v] of Object.entries(conf.levels)) if (uniforms[k]) uniforms[k].value = v;
   }
@@ -214,9 +230,10 @@ export function StellarApp() {
         <div className="tools">
           <button
             className="icon-btn"
-            aria-label={tone === "poster" ? "切回星河原色" : "切换到海报深海配色"}
-            aria-pressed={tone === "poster"}
-            onClick={() => applyTone(tone === "poster" ? "origin" : "poster")}
+            aria-label={`配色：${TONES[tone].name}，点按切换`}
+            aria-pressed={tone !== "origin"}
+            title={`配色：${TONES[tone].name}`}
+            onClick={() => applyTone(NEXT_TONE[tone])}
           >
             <ToneIcon />
           </button>
