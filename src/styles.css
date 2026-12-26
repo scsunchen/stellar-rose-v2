@@ -244,6 +244,7 @@
   padding: 22px 18px 28px;
   transform: translateX(calc(100% + 24px));
   opacity: 0;
+  will-change: transform, opacity;
   transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 320ms ease;
 }
 
@@ -270,23 +271,56 @@
 
 .gems {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 16px;
 }
 
 .gem {
-  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 4px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  transition:
+    border-color 0.25s ease,
+    background 0.25s ease,
+    transform 0.25s ease;
+}
+
+.gem i {
+  display: block;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
-  border: 1px solid transparent;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
-  min-height: 28px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 3px 12px rgba(0, 0, 0, 0.45);
+}
+
+.gem span {
+  font-size: 10.5px;
+  line-height: 1.15;
+  letter-spacing: 0.04em;
+  color: rgba(240, 244, 255, 0.72);
+  text-align: center;
+  white-space: nowrap;
 }
 
 .gem.on {
-  box-shadow:
-    0 0 0 1px var(--color-champagne),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  border-color: var(--color-champagne);
+  background: linear-gradient(180deg, rgba(255, 214, 158, 0.14), rgba(255, 214, 158, 0.03));
+}
+
+.gem.on span {
+  color: #fff3dd;
+}
+
+.gem:active {
+  transform: scale(0.97);
 }
 
 .preset-name {
@@ -597,4 +631,11 @@
   .reset {
     bottom: max(8px, env(safe-area-inset-bottom));
   }
+}
+
+
+/* 内核自带调色台由 React 面板接管，直接隐藏 */
+#atelier,
+.atelier {
+  display: none !important;
 }

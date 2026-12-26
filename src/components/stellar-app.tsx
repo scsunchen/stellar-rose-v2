@@ -23,9 +23,6 @@ const CHANNELS = [
 
 type Channel = (typeof CHANNELS)[number]["key"];
 
-type Tone = "galaxy" | "sea" | "origin";
-const NEXT_TONE: Record<Tone, Tone> = { galaxy: "origin", origin: "sea", sea: "galaxy" };
-
 export function StellarApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<StellarEngine | null>(null);
@@ -44,7 +41,6 @@ export function StellarApp() {
   const [mobile, setMobile] = useState(false);
   const [savedOk, setSavedOk] = useState(false);
   const [note, setNote] = useState("");
-  const [tone, setTone] = useState<Tone>("galaxy");
   const [booted, setBooted] = useState(false);
   const [savedShot, setSavedShot] = useState(false);
 
@@ -64,23 +60,9 @@ export function StellarApp() {
     onMq();
     mq.addEventListener("change", onMq);
     let dead = false;
-    let savedTone: Tone = "galaxy";
-    try {
-      const raw = localStorage.getItem("stellar-rose-tone");
-      if (raw === "origin" || raw === "sea" || raw === "galaxy") savedTone = raw;
-    } catch {
-      /* 忽略 */
-    }
-    try {
-      const shared = new URLSearchParams(location.search).get("tone");
-      if (shared === "origin" || shared === "sea" || shared === "galaxy") savedTone = shared;
-    } catch {
-      /* 忽略 */
-    }
-    setTone(savedTone);
     void mountRoseKernel().then(() => {
-      applyTone(savedTone);
-      window.setTimeout(() => applyTone(savedTone), 1600);
+      applyLook(initial);
+      window.setTimeout(() => applyLook(initial), 1600);
       window.setTimeout(() => setBooted(true), 900);
     });
 
@@ -155,53 +137,58 @@ export function StellarApp() {
     };
   }, [panel, picker]);
 
-  const TONES: Record<Tone, { name: string; pal: number[]; sky: number[]; levels: Record<string, number> }> = {
-    galaxy: {
-      name: "银河秘境",
-      pal: [0.55, 1.2, 0.98, 0.34],
-      sky: [1.5, 1.35, 1.4, 1.0],
-      levels: { mistLevel: 0.22, floorLevel: 0.06, galaxyLevel: 0.55, glowLevel: 0.28 },
-    },
-    sea: {
-      name: "海报深海",
-      pal: [0.9, 1.65, 0.9, 0.3],
-      sky: [0, 0, 0, 0],
-      levels: { mistLevel: 0.24, floorLevel: 0.22, galaxyLevel: 0.55, glowLevel: 0.32 },
-    },
-    origin: { name: "星河原色", pal: [0, 0, 0, 0], sky: [0, 0, 0, 0], levels: { mistLevel: 1, floorLevel: 1, galaxyLevel: 1, glowLevel: 1 } },
-  };
-
-  function applyTone(name: Tone) {
-    setTone(name);
-    try {
-      localStorage.setItem("stellar-rose-tone", name);
-    } catch {
-      /* 隐私模式下忽略 */
-    }
+  /** 把调色结果直接写进内核 uniform：调色卡、滑杆都走这里 */
+  function applyLook(next: Look) {
     const win = window as unknown as {
       __roseSetPalette?: (v: number[]) => void;
       __roseSetSky?: (v: number[]) => void;
-      __roseDebug?: { uniforms: Record<string, { value: number }> };
+      __roseDebug?: { uniforms: Record<string, { value: unknown }> };
     };
-    const conf = TONES[name];
-    try {
-      const url = new URL(location.href);
-      if (name === "galaxy") url.searchParams.delete("tone");
-      else url.searchParams.set("tone", name);
-      history.replaceState(null, "", url.toString());
-    } catch {
-      /* 忽略 */
-    }
-    win.__roseSetPalette?.([...conf.pal]);
-    win.__roseSetSky?.([...conf.sky]);
-    const uniforms = win.__roseDebug?.uniforms;
-    if (uniforms) for (const [k, v] of Object.entries(conf.levels)) if (uniforms[k]) uniforms[k].value = v;
+    const u = win.__roseDebug?.uniforms;
+    const rgb = (hex: string) => {
+      const h = normHex(hex) ?? "#FFFFFF";
+      return [
+        parseInt(h.slice(1, 3), 16) / 255,
+        parseInt(h.slice(3, 5), 16) / 255,
+        parseInt(h.slice(5, 7), 16) / 255,
+      ];
+    };
+    const setColor = (key: string, hex: string) => {
+      const target = u?.[key]?.value as { setRGB?: (r: number, g: number, b: number) => void } | undefined;
+      const [r, g, b] = rgb(hex);
+      target?.setRGB?.(r, g, b);
+    };
+    const setNum = (key: string, v: number) => {
+      const target = u?.[key];
+      if (target) target.value = v;
+    };
+    setColor("petalTint", next.petal);
+    setColor("refractionTint", next.transmit);
+    setColor("edgeTint", next.rim);
+    setNum("grade", next.grade);
+    setNum("goldStrength", next.warmGain);
+    setNum("clarity", next.glass);
+    setNum("galaxyLevel", next.galaxy);
+    setNum("glowLevel", next.glow);
+    setNum("exposureLevel", next.exposure);
+    setNum("mistLevel", next.mist);
+    setNum("floorLevel", next.ripple);
+    // 深海调色层与银河带：都由调色卡带出，不再单独占按钮
+    const n = next.nacht;
+    const band = next.band;
+    // 冷偏 + 去洋红打底：所有卡片都把底光里的紫收向深空蓝，避免"紫雾感"
+    const cool = 0.46 + n * 0.2 + next.skyDark * 0.12;
+    const soot = 0.42 + n * 0.24 + next.skyDark * 0.1 - next.grade * 0.16;
+    const sat = 1.06 + n * 0.05;
+    const gold = 0.16 + Math.max(0, next.warmGain - 1) * 0.3;
+    win.__roseSetPalette?.([cool, soot, sat, gold]);
+    win.__roseSetSky?.([band * 0.95, 1.1 + band * 0.5, band * 1.15, band * 0.5]);
   }
 
   function pushLook(next: Look) {
     lookRef.current = next;
     setLook(next);
-    engineRef.current?.setLook(next);
+    applyLook(next);
   }
 
   function stopTween() {
@@ -267,7 +254,7 @@ export function StellarApp() {
     if (!shot) return;
     const a = document.createElement("a");
     a.href = shot;
-    a.download = `星河玫瑰-${tone}-${Date.now()}.png`;
+    a.download = `星河玫瑰-${lookRef.current.name}-${Date.now()}.png`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -283,16 +270,7 @@ export function StellarApp() {
           <p>STELLAR ROSE</p>
         </header>
         <div className="tools">
-          <button
-            className="icon-btn"
-            aria-label={`配色：${TONES[tone].name}，点按切换`}
-            aria-pressed={tone !== "origin"}
-            title={`配色：${TONES[tone].name}`}
-            onClick={() => applyTone(NEXT_TONE[tone])}
-          >
-            <ToneIcon />
-          </button>
-          <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => clickKernel("palette")}>
+          <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
             <PaletteIcon />
           </button>
           <button
@@ -331,15 +309,16 @@ export function StellarApp() {
             <button
               key={preset.id}
               className={look.id === preset.id ? "gem on" : "gem"}
-              style={{ background: preset.swatch }}
               role="option"
               aria-selected={look.id === preset.id}
               aria-label={preset.name}
               onClick={() => tweenTo(cloneLook(preset))}
-            />
+            >
+              <i style={{ background: preset.swatch }} />
+              <span>{preset.name}</span>
+            </button>
           ))}
         </div>
-        <p className="preset-name">{look.name}</p>
         {CHANNELS.map((ch) => (
           <div key={ch.key}>
             <button className="swatch-row" type="button" onClick={() => setPicker((cur) => (cur === ch.key ? null : ch.key))}>
@@ -499,15 +478,6 @@ function PaletteIcon() {
       <circle cx="8" cy="10" r="0.8" fill="currentColor" stroke="none" />
       <circle cx="10.2" cy="7.6" r="0.8" fill="currentColor" stroke="none" />
       <circle cx="13.6" cy="7.8" r="0.8" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function ToneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="7.2" />
-      <path d="M12 4.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor" stroke="none" opacity="0.55" />
     </svg>
   );
 }

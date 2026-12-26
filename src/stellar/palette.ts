@@ -14,10 +14,14 @@ export type Look = {
   exposure: number;
   mist: number;
   ripple: number;
+  nacht: number; // 深海调色强度（去洋红 / 压黑 / 暖高光）
+  band: number;  // 银河带强度
   swatch: string;
 };
 
 const base = {
+  nacht: 0,
+  band: 0,
   rimAmt: 0.65,
   glass: 0.8,
   galaxy: 0.45,
@@ -50,6 +54,8 @@ export const PRESETS: Look[] = [
     skyDark: 1,
     warmGain: 1.75,
     ...base,
+    nacht: 0.34,
+    band: 0.16,
     glass: 0.74,
     galaxy: 0.42,
     glow: 0.33,
@@ -69,6 +75,7 @@ export const PRESETS: Look[] = [
     skyDark: 0.48,
     warmGain: 1.22,
     ...base,
+    nacht: 0.2,
     rimAmt: 0.55,
     glow: 0.43,
     swatch: "radial-gradient(circle at 32% 30%, #f6e4ff, #de9fff 30%, #853ee2 68%, #3a1468)",
@@ -83,6 +90,7 @@ export const PRESETS: Look[] = [
     skyDark: 0.42,
     warmGain: 1.2,
     ...base,
+    nacht: 0.24,
     rimAmt: 0.58,
     exposure: 0.36,
     swatch: "radial-gradient(circle at 32% 30%, #e7fff6, #62f7dd 30%, #0ead78 66%, #064e38)",
@@ -97,6 +105,7 @@ export const PRESETS: Look[] = [
     skyDark: 0.55,
     warmGain: 1.28,
     ...base,
+    nacht: 0.3,
     rimAmt: 0.55,
     galaxy: 0.4,
     swatch: "radial-gradient(circle at 32% 30%, #ffe0e4, #ff667b 32%, #cf123d 68%, #4a0616)",
@@ -111,6 +120,7 @@ export const PRESETS: Look[] = [
     skyDark: 0.32,
     warmGain: 1.18,
     ...base,
+    nacht: 0.16,
     rimAmt: 0.53,
     glow: 0.32,
     exposure: 0.37,
@@ -126,6 +136,8 @@ export const PRESETS: Look[] = [
     skyDark: 0.28,
     warmGain: 1.05,
     ...base,
+    nacht: 0.3,
+    band: 0.1,
     glow: 0.28,
     exposure: 0.34,
     swatch: "radial-gradient(circle at 32% 30%, #ffffff, #e4f8ff 36%, #abc9e7 70%, #4d6278)",
@@ -140,9 +152,33 @@ export const PRESETS: Look[] = [
     skyDark: 0.5,
     warmGain: 1.32,
     ...base,
-    rimAmt: 0.48,
-    exposure: 0.36,
+    nacht: 0.28,
+    rimAmt: 0.58,
+    glow: 0.42,
+    exposure: 0.52,
+    mist: 0.4,
     swatch: "radial-gradient(circle at 32% 30%, #fff6e4, #ffd985 32%, #eb8719 68%, #5a3208)",
+  },
+  {
+    id: "deep",
+    name: "深空银河",
+    petal: "#1F4BC4",
+    transmit: "#BDE6FF",
+    rim: "#FFD9A0",
+    grade: 0,
+    skyDark: 0.55,
+    warmGain: 1.35,
+    ...base,
+    nacht: 0.55,
+    band: 0.42,
+    rimAmt: 0.7,
+    glass: 0.84,
+    galaxy: 0.5,
+    glow: 0.3,
+    exposure: 0.38,
+    mist: 0.26,
+    ripple: 0.4,
+    swatch: "radial-gradient(circle at 32% 30%, #fff4dc 0%, #9ed4ff 26%, #1f4bc4 62%, #05070f 100%)",
   },
 ];
 
@@ -185,6 +221,8 @@ export function lerpLook(a: Look, b: Look, t: number): Look {
     exposure: a.exposure + (b.exposure - a.exposure) * t,
     mist: a.mist + (b.mist - a.mist) * t,
     ripple: a.ripple + (b.ripple - a.ripple) * t,
+    nacht: a.nacht + (b.nacht - a.nacht) * t,
+    band: a.band + (b.band - a.band) * t,
     swatch: t > 0.5 ? b.swatch : a.swatch,
   };
 }

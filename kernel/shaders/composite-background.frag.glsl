@@ -75,8 +75,8 @@ void main(){
     float t=dot(p,dir);
     float d=dot(p,nrm)-(.175+.075*t+.05*sin(t*1.9+.7));
     float w=(.052+.010*sin(t*1.6+1.2))*sky.y;
-    float core=exp(-pow(d/w,2.)*1.7);
-    float halo=exp(-pow(d/(w*3.4),2.));
+    float core=exp(-pow(d/w,2.)*1.05);
+    float halo=exp(-pow(d/(w*4.2),2.));
     float dn=e(vec2(t*7.3+3.1,d*24.));
     float lane=1.-.62*smoothstep(.44,.74,dn);
     float grain=e(vec2(t*31.,d*44.+2.7));
@@ -85,14 +85,14 @@ void main(){
     col=mix(col,warm,pow(clamp(core,0.,1.),2.4)*.62);
     col=mix(col,teal,smoothstep(.55,.98,.5+.5*sin(t*2.1+2.2))*.18);
     col=mix(col,pink,smoothstep(.45,1.1,abs(d)/max(w,.001))*.26);
-    vec3 band=col*(core*.62+halo*.22)*lane*(.55+.85*grain);
+    vec3 band=col*(core*.34+halo*.11)*lane*(.5+.8*grain);
     // 带内细碎星：格内圆点，避免方块
     vec2 gp=p*vec2(210.,250.);
     vec2 cid=floor(gp), fp=fract(gp)-.5;
     float rnd=a(cid+7.);
     float rad=.045+.13*pow(rnd,7.);
-    float st=smoothstep(rad,0.,length(fp))*step(.84,rnd);
-    band+=vec3(.90,.95,1.)*st*(.35+.65*core)*(.5+halo)*2.6*sky.z;
+    float st=smoothstep(rad,0.,length(fp))*step(.88,rnd);
+    band+=vec3(.90,.95,1.)*st*(.35+.65*core)*(.5+halo)*1.7*sky.z;
     // 去紫压黑：往深空蓝收，再叠银河
     J=mix(J,vec3(.010,.016,.040)*J*4.+vec3(.004,.007,.018),sky.w*.85);
     J+=band*sky.x;
