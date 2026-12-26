@@ -1,0 +1,214 @@
+#rose-host {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #070b14;
+}
+
+#rose-host main,
+#rose-host #sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#rose-host #sky {
+  display: block;
+  touch-action: none;
+}
+
+#rose-host #palette,
+#rose-host #audio,
+#rose-host #screen {
+  display: none;
+}
+
+#rose-host #bloom {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  color: #d7e0f2;
+  touch-action: none;
+  min-width: 88px;
+  min-height: 44px;
+}
+
+#rose-host #bloom .jewel {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(231, 201, 154, 0.7);
+  background:
+    conic-gradient(#e7c99a calc(var(--progress, 0) * 1turn), rgba(231, 201, 154, 0.18) 0);
+  box-shadow: inset 0 0 0 3px #070b14;
+}
+
+#rose-host #bloom .jewel img {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #070b14;
+}
+
+#rose-host #bloom .bloom-label {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+}
+
+#rose-host #reset {
+  position: absolute;
+  z-index: 3;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 201, 154, 0.46);
+  background: rgba(7, 11, 20, 0.35);
+  color: #d7e0f2;
+  letter-spacing: 0.16em;
+  font-size: 12px;
+}
+
+#rose-host #atelier {
+  position: absolute;
+  z-index: 6;
+  top: 72px;
+  right: 16px;
+  bottom: 16px;
+  width: min(338px, calc(100% - 32px));
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid rgba(231, 201, 154, 0.46);
+  background: rgba(8, 12, 22, 0.86);
+  color: #d7e0f2;
+  backdrop-filter: blur(16px);
+}
+
+#rose-host #atelier:not([hidden]) {
+  display: flex;
+}
+
+#rose-host .atelier-top,
+#rose-host .looks-head,
+#rose-host .atelier-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#rose-host .atelier-top,
+#rose-host .atelier-scroll,
+#rose-host .atelier-actions {
+  padding: 14px 16px;
+}
+
+#rose-host .atelier-scroll {
+  overflow: auto;
+  flex: 1;
+}
+
+#rose-host #atelier h2 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  font-size: 18px;
+}
+
+#rose-host #atelier h2 small,
+#rose-host #look-name {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  color: #e7c99a;
+}
+
+#rose-host #atelier-close,
+#rose-host .atelier-actions button,
+#rose-host #restore-look {
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid rgba(231, 201, 154, 0.46);
+  background: transparent;
+  color: inherit;
+  padding: 0 12px;
+}
+
+#rose-host #looks,
+#rose-host #tones,
+#rose-host #levels,
+#rose-host #extra-levels {
+  display: grid;
+  gap: 8px;
+}
+
+#rose-host #looks {
+  grid-template-columns: repeat(8, 1fr);
+  margin: 12px 0;
+}
+
+#rose-host #looks button {
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: radial-gradient(circle at 30% 30%, var(--shine, #fff), var(--gem, #285bda) 55%, #081018);
+}
+
+#rose-host #looks button[aria-pressed="true"] {
+  box-shadow: 0 0 0 1px #e7c99a;
+}
+
+#rose-host .tone-row,
+#rose-host .level {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(231, 201, 154, 0.16);
+  padding: 8px 0;
+}
+
+#rose-host .level input,
+#rose-host #atelier input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: #e7c99a;
+}
+
+#rose-host #environment summary {
+  cursor: pointer;
+  letter-spacing: 0.16em;
+  color: #e7c99a;
+  margin-top: 8px;
+}
+
+@media (max-width: 760px) {
+  #rose-host #atelier {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: min(52dvh, 460px);
+    border-radius: 18px 18px 0 0;
+  }
+}

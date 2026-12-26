@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>星河玫瑰</title>
+    <meta name="description" content="一枝冰蓝色玻璃玫瑰，在星河与水面之间绽开。" />
+    <meta name="theme-color" content="#070B14" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #070b14; }
+    </style>
+    <script>
+      window.__ROSE_ASSET_BASE__ = "%BASE_URL%";
+    </script>
+    <link rel="preload" href="%BASE_URL%kernel/rose-stage.rebuilt.js" as="script" />
+    <script src="%BASE_URL%kernel/rose-stage.rebuilt.js" defer></script>
+    <script src="%BASE_URL%kernel/boot.js" defer></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/pages-main.tsx"></script>
+  </body>
+</html>

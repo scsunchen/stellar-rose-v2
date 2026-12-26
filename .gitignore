@@ -1,0 +1,17 @@
+node_modules
+.output
+dist
+.vercel
+.tanstack
+.grok
+screenshots
+artifacts
+*.log
+.env
+.env.*
+.node_modules.lock
+AGENTS.md
+
+# 单文件发布产物（node scripts/build-single.mjs）
+dist-single/
+.output/
