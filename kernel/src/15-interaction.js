@@ -45,6 +45,7 @@ var ga = !1
 var va = !1
 var Hc = 500
 var Mn = 0.46
+var Hg = 0
 var dtTap = 0
 var dtX = 0
 var dtY = 0
@@ -145,7 +146,8 @@ function y0(e) {
     let n = Be(0, 1, a) * (1 - ei(r / Vc)) ** 1.65
     De.open = 0.485 - (0.485 - 0.025) * n
     let s = r - Vc
-    ;((De.ignite = Be(0, 1.17, r) * (1 - Be(2.34, 5.85, r))),
+    // 闭合花苞里那一下闪光压低，把主光留到花瓣张开时，避免「合并后连闪两下」
+    ;((De.ignite = 0.68 * Be(0, 1.17, r) * (1 - Be(2.34, 5.85, r))),
       (De.peak = Be(-1.45, 0, s) * (1 - Be(0.18, 2.8, s))),
       (De.pulse = ei((s + 0.34) / 3.07)),
       (De.gather = Be(-3.9, -2.2, s) * (1 - Be(-0.65, 0.02, s))),
@@ -163,16 +165,13 @@ function y0(e) {
           : 0.485 - (0.485 - 0.025) * Be(0, 1, De.charge)),
       (Xt = De.charge * Mn))
   ;((De.phase += e * t * (1 + De.peak * 3.22 + De.charge * 0.52)),
-    (De.light = 1 - 0.31 * De.charge))
+    (De.light = 1 - 0.1 * De.charge))
   let i = it === "growing" ? Ei / 10 : it === "hold" ? De.charge : Xt / Wc
   oi.style.setProperty("--progress", 1 - ei(i))
   // 长按花心：蓄能按花瓣层由外向内点亮，松手后随绽放回落
+  Hg = it === "hold" ? ei(De.charge) : Math.max(0, Hg - e * 4.2)
   let D_ = window.__roseDebug
-  D_ &&
-    D_.uniforms &&
-    D_.uniforms.holdGlow &&
-    (D_.uniforms.holdGlow.value =
-      it === "hold" ? ei(De.charge) : it === "playing" ? Math.max(0, 1 - Xt / Wc) : 0)
+  D_ && D_.uniforms && D_.uniforms.holdGlow && (D_.uniforms.holdGlow.value = Hg)
 }
 function jc() {
   let [e, t] = bi.values()
