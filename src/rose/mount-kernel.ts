@@ -71,7 +71,18 @@ function startEngine() {
     booted = true;
   }
   const boot = (window as unknown as { $36?: (cfg: { viewer: boolean; look: typeof POSTER_LOOK }) => void }).$36;
-  boot?.({ viewer: false, look: POSTER_LOOK });
+  // 分享链接优先；没有 ?look= 时交给内核读本地保存的配色，最后才回落默认
+  let sharedLook: typeof POSTER_LOOK | undefined;
+  const sharedRaw = new URLSearchParams(location.search).get("look");
+  if (sharedRaw) {
+    try {
+      const b64 = sharedRaw.replace(/-/g, "+").replace(/_/g, "/");
+      sharedLook = JSON.parse(decodeURIComponent(atob(b64))) as typeof POSTER_LOOK;
+    } catch {
+      sharedLook = undefined;
+    }
+  }
+  boot?.({ viewer: false, look: (sharedLook ?? undefined) as typeof POSTER_LOOK });
   (window as unknown as { __roseBooted?: boolean }).__roseBooted = true;
 }
 

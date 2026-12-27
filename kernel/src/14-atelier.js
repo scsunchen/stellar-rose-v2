@@ -15,7 +15,8 @@ function x0(e, t, i) {
     h = {},
     d = new Map(),
     u = i.viewer ? null : kc(),
-    p = { ...(i.look ? kc(i.look) || _n : u || _n) },
+    // 本地保存的配色优先；分享链接（?look=）由页面在 boot 后 __roseApplyLook 覆盖
+    p = { ...(u || (i.look ? kc(i.look) : null) || _n) },
     m = null,
     _ = null,
     g
@@ -42,8 +43,17 @@ function x0(e, t, i) {
         W.setAttribute("aria-valuetext", p[R] + "%"))
     }
   }
+  let hzQg = 0
+  function hzQ() {
+    ;(clearTimeout(hzQg),
+      (hzQg = setTimeout(() => {
+        try {
+          localStorage.setItem(zc, JSON.stringify(p))
+        } catch {}
+      }, 400)))
+  }
   function b(R, W) {
-    ;((p[R] = W), m?.channels.delete(R), (l[R].value = xn(R, W)), E(R), f())
+    ;((p[R] = W), m?.channels.delete(R), (l[R].value = xn(R, W)), E(R), f(), hzQ())
   }
   let y = document.createElement("div"),
     T = m0(y, (R) => {
@@ -65,7 +75,7 @@ function x0(e, t, i) {
       let J = l[I].value
       ;(W.set(I, { start: I in Fr ? J.clone() : J, end: xn(I, p[I]) }), E(I))
     }
-    ;((m = { channels: W, time: performance.now() }), f())
+    ;((m = { channels: W, time: performance.now() }), f(), hzQ())
   }
   for (let R of v0) {
     let W = document.createElement("button"),

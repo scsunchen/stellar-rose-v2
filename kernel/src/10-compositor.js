@@ -217,7 +217,8 @@ function u0(e, t, i) {
     let We = Math.sin(_.rotation.y)
     s.parallax.value.set(We, gt, vt - 1)
     let ct = 1 - Mt.smoothstep(ve, 0.05, 0.69),
-      ue = Math.max(7.38, 9.62 - 4.2 * (1 - c) - ct * 1.48) + 0.5 * We * We,
+      // 花瓣张开（ct→0）时镜头后撤，避免大花的花冠顶出画面
+      ue = Math.max(7.38, 9.62 - 4.2 * (1 - c) - ct * 3.3 + 1.85 * (1 - ct)) + 0.5 * We * We,
       Xe = Math.max(B, L - ct * 0.54, ue / n.aspect) / vt,
       Me = 0.231 + gt + et * 0.017,
       Ne = Mt.smoothstep(vt, 1, 2.3),

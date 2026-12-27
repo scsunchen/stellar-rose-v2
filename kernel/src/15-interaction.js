@@ -45,7 +45,11 @@ var ga = !1
 var va = !1
 var Hc = 500
 var Mn = 0.46
-var Hg = 0
+var hzHg = 0
+// 长按开始时的开口量（用于让闭合过程从当前姿态平滑过渡，而不是瞬间跳变）
+var hzKi = 0.485
+// 已经绽放过：保持花瓣常开，不再自动收回花苞
+var hzVb = !1
 var dtTap = 0
 var dtX = 0
 var dtY = 0
@@ -70,7 +74,7 @@ function Qi(e) {
   ;((oi.dataset.mode = e), oi.setAttribute("aria-label", t), xa())
 }
 function mo(e = 0) {
-  ;(Sn.cue(),
+  ;((hzVb = !1), (hzKi = 0.485), Sn.cue(),
     (Xt = 0),
     (Ei = e),
     (De.dissolve = 0),
@@ -102,7 +106,7 @@ function go() {
       (De.gather = De.peak = De.ignite = 0),
       (De.release = De.sweep = 1))
   }
-  it !== "returning" && Qi("hold")
+  it !== "returning" && ((hzKi = De.open), Qi("hold"))
 }
 function vo(e, t, i) {
   li || it === "returning" || (li = { id: e, stamp: t, restart: i, timer: setTimeout(go, Hc) })
@@ -143,6 +147,7 @@ function y0(e) {
     let r = Xt - Mn,
       a = ei(Xt / Mn)
     De.charge = a * (1 - Be(0, 3, r))
+    // 绽放：open 由小到大（越大越张开），到顶后维持全开
     let n = Be(0, 1, a) * (1 - ei(r / Vc)) ** 1.65
     De.open = 0.485 - (0.485 - 0.025) * n
     let s = r - Vc
@@ -155,23 +160,25 @@ function y0(e) {
       (De.sweep = Be(0.08, 2.66, s)),
       (De.release = ei((s + 0.16) / 4.19)),
       r >= 0 && s < 2.8 && (De.e = 0),
-      Xt >= Wc && Qi("idle"))
+      Xt >= Wc && ((hzVb = !0), Qi("idle")))
   } else
-    ((De.charge = ei(De.charge + e * (it === "hold" ? 0.62 : -1.4))),
-      // 长按蓄能时花苞微微张开，让内层花瓣依次露出来
+    ((De.charge = ei(De.charge + e * (it === "hold" ? 0.5 : -1.4))),
+      // 长按蓄能：从当前姿态平滑收拢 1.6~2s，不再瞬间闭合
       (De.open =
         it === "hold"
-          ? 0.03 + 0.1 * Be(0, 1, De.charge)
-          : 0.485 - (0.485 - 0.025) * Be(0, 1, De.charge)),
+          ? hzKi + (0.025 - hzKi) * Be(0, 1, De.charge)
+          : hzVb
+            ? 0.485
+            : 0.485 - (0.485 - 0.025) * Be(0, 1, De.charge)),
       (Xt = De.charge * Mn))
   ;((De.phase += e * t * (1 + De.peak * 3.22 + De.charge * 0.52)),
     (De.light = 1 - 0.1 * De.charge))
   let i = it === "growing" ? Ei / 10 : it === "hold" ? De.charge : Xt / Wc
   oi.style.setProperty("--progress", 1 - ei(i))
   // 长按花心：蓄能按花瓣层由外向内点亮，松手后随绽放回落
-  Hg = it === "hold" ? ei(De.charge) : Math.max(0, Hg - e * 4.2)
+  hzHg = it === "hold" ? ei(De.charge) : Math.max(0, hzHg - e * 4.2)
   let D_ = window.__roseDebug
-  D_ && D_.uniforms && D_.uniforms.holdGlow && (D_.uniforms.holdGlow.value = Hg)
+  D_ && D_.uniforms && D_.uniforms.holdGlow && (D_.uniforms.holdGlow.value = hzHg)
 }
 function jc() {
   let [e, t] = bi.values()
