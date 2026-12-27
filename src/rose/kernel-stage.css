@@ -111,9 +111,52 @@
 .tone-row[aria-expanded=true] svg,#environment[open] svg{transform:rotate(180deg)}
 .level-row{display:grid;grid-template-columns:79px minmax(55px,1fr) 37px;align-items:center;gap:8px;height:35px}
 .level-row output{font:13px/1 Consolas,monospace;text-align:right;color:var(--gold);letter-spacing:0}
-.level-row input{width:100%;margin:0;height:28px;appearance:none;cursor:pointer;background:linear-gradient(to right,#b48c63,var(--gold) var(--amount),#ffffff2b var(--amount)) center/100% 2px no-repeat}
-.level-row input::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:#ffe7c2;box-shadow:0 0 8px #ffcf805c,0 0 0 2px #261d12aa}
-.level-row input::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#ffe7c2;box-shadow:0 0 8px #ffcf805c}
+/* 滑块：填充画在轨道伪元素上，和圆点共用同一个 value，避免 iOS/安卓浏览器里
+   input 自身背景被原生 track 覆盖，出现「圆点在 65% 而进度条只有 40%」的错位 */
+.level-row input{
+  width:100%;
+  margin:0;
+  height:28px;
+  appearance:none;
+  -webkit-appearance:none;
+  background:transparent;
+  cursor:pointer;
+  outline:none;
+}
+.level-row input::-webkit-slider-runnable-track{
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(to right,#b48c63,var(--gold) var(--amount,#50%),#ffffff2b var(--amount,#50%));
+}
+.level-row input::-webkit-slider-thumb{
+  appearance:none;
+  -webkit-appearance:none;
+  width:11px;
+  height:11px;
+  margin-top:-4.5px;
+  border:0;
+  border-radius:50%;
+  background:#ffe7c2;
+  box-shadow:0 0 8px #ffcf805c,0 0 0 2px #261d12aa;
+}
+.level-row input::-moz-range-track{
+  height:2px;
+  border-radius:2px;
+  background:#ffffff2b;
+}
+.level-row input::-moz-range-progress{
+  height:2px;
+  border-radius:2px;
+  background:var(--gold);
+}
+.level-row input::-moz-range-thumb{
+  width:11px;
+  height:11px;
+  border:0;
+  border-radius:50%;
+  background:#ffe7c2;
+  box-shadow:0 0 8px #ffcf805c;
+}
 #environment summary{height:43px;cursor:pointer;list-style:none;color:#d4d5df;letter-spacing:.11em}
 #environment summary::-webkit-details-marker{display:none}
 #environment summary:hover,#defaults:hover{color:var(--gold)}

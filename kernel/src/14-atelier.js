@@ -35,6 +35,8 @@ function x0(e, t, i) {
     } else if (R in da) {
       let W = h[R]
       ;((W.value = p[R]),
+        // 同时写 value 属性：部分移动端浏览器首帧只按属性绘制，会出现圆点与填充不一致
+        W.setAttribute("value", String(p[R])),
         W.style.setProperty("--amount", p[R] + "%"),
         (W.parentElement.querySelector("output").value = p[R] + "%"),
         W.setAttribute("aria-valuetext", p[R] + "%"))
