@@ -633,9 +633,3 @@
   }
 }
 
-
-/* 内核自带调色台由 React 面板接管，直接隐藏 */
-#atelier,
-.atelier {
-  display: none !important;
-}

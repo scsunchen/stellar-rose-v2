@@ -28,7 +28,9 @@ function stageHtml() {
     <aside id="atelier" hidden>
       <div class="atelier-top">
         <h2 id="atelier-title">光影调色<small>LIGHT & COLOR</small></h2>
-        <button id="atelier-close" type="button" aria-label="关闭调色台">×</button>
+        <button id="atelier-close" type="button" aria-label="关闭调色台" title="关闭调色台">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
       </div>
       <div class="atelier-scroll">
         <div class="looks-head">
@@ -39,12 +41,15 @@ function stageHtml() {
         <div id="tones"></div>
         <div id="levels"></div>
         <details id="environment">
-          <summary>环境设置</summary>
+          <summary>环境设置<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
           <div id="extra-levels"></div>
         </details>
       </div>
       <div class="atelier-actions">
-        <button id="defaults" type="button">恢复默认</button>
+        <button id="defaults" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-.5 7M5 3v5h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          恢复默认
+        </button>
         <button id="save-look" type="button">保存配色</button>
         <span id="look-message" role="status"></span>
       </div>

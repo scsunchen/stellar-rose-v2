@@ -61,8 +61,6 @@ export function StellarApp() {
     mq.addEventListener("change", onMq);
     let dead = false;
     void mountRoseKernel().then(() => {
-      applyLook(initial);
-      window.setTimeout(() => applyLook(initial), 1600);
       window.setTimeout(() => setBooted(true), 900);
     });
 
@@ -283,14 +281,14 @@ export function StellarApp() {
   }
 
   return (
-    <main className={panel ? "stage panel-open" : "stage"} onPointerDown={() => navigator.vibrate?.(6)}>
+    <main className="stage" onPointerDown={() => navigator.vibrate?.(6)}>
       <div className="hud">
         <header className="brand">
           <h1>星河玫瑰</h1>
           <p>STELLAR ROSE</p>
         </header>
         <div className="tools">
-          <button className="icon-btn" aria-label="调色" aria-pressed={panel} onClick={() => setPanel((v) => !v)}>
+          <button className="icon-btn" aria-label="调色" onClick={() => clickKernel("palette")}>
             <PaletteIcon />
           </button>
           <button
@@ -321,73 +319,6 @@ export function StellarApp() {
           <span className="boot-bar" />
         </div>
       </div>
-      <aside className={panel ? "panel open" : "panel"} aria-hidden={!panel}>
-        <h2>光影调色</h2>
-        <p className="en">LIGHT & COLOR</p>
-        <div className="gems" role="listbox" aria-label="预设">
-          {PRESETS.map((preset) => (
-            <button
-              key={preset.id}
-              className={look.id === preset.id ? "gem on" : "gem"}
-              role="option"
-              aria-selected={look.id === preset.id}
-              aria-label={preset.name}
-              onClick={() => tweenTo(cloneLook(preset))}
-            >
-              <i style={{ background: preset.swatch }} />
-              <span>{preset.name}</span>
-            </button>
-          ))}
-        </div>
-        {CHANNELS.map((ch) => (
-          <div key={ch.key}>
-            <button className="swatch-row" type="button" onClick={() => setPicker((cur) => (cur === ch.key ? null : ch.key))}>
-              <span>{ch.label}</span>
-              <i style={{ background: look[ch.key] }} />
-            </button>
-            {picker === ch.key ? (
-              <ColorPad
-                hex={look[ch.key]}
-                onChange={(hex) => edit({ [ch.key]: hex })}
-              />
-            ) : null}
-          </div>
-        ))}
-        <Slider label="边缘光强度" value={look.rimAmt} onChange={(v) => edit({ rimAmt: v })} />
-        <Slider label="玻璃通透度" value={look.glass} onChange={(v) => edit({ glass: v })} />
-        <Slider label="银河亮度" value={look.galaxy} onChange={(v) => edit({ galaxy: v })} />
-        <Slider label="辉光强度" value={look.glow} onChange={(v) => edit({ glow: v })} />
-        <Slider label="环境曝光" value={look.exposure} onChange={(v) => edit({ exposure: v })} />
-        <p className="env-title">环境设置</p>
-        <Slider label="花间薄雾" value={look.mist} onChange={(v) => edit({ mist: v })} />
-        <Slider label="水面涟漪" value={look.ripple} onChange={(v) => edit({ ripple: v })} />
-        <div className="actions">
-          <button
-            type="button"
-            onClick={() => {
-              const ok = writeSaved(lookRef.current);
-              setSavedOk(ok);
-              setNote(ok ? "已保存到这台设备" : "无法写入存储，调色仍可继续");
-            }}
-          >
-            保存配色
-          </button>
-          <button
-            type="button"
-            disabled={!savedOk}
-            onClick={() => {
-              const saved = readSaved();
-              if (saved) tweenTo(saved);
-            }}
-          >
-            我的配色
-          </button>
-          <button type="button" onClick={() => tweenTo(cloneLook(PRESETS[0]))}>
-            恢复默认
-          </button>
-        </div>
-        {note ? <p className="note">{note}</p> : null}
-      </aside>
     </main>
   );
 }

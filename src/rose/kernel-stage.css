@@ -81,134 +81,134 @@
   font-size: 12px;
 }
 
-#rose-host #atelier {
-  position: absolute;
-  z-index: 6;
-  top: 72px;
-  right: 16px;
-  bottom: 16px;
-  width: min(338px, calc(100% - 32px));
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: 16px;
-  border: 1px solid rgba(231, 201, 154, 0.46);
-  background: rgba(8, 12, 22, 0.86);
-  color: #d7e0f2;
-  backdrop-filter: blur(16px);
+#atelier{--gold:#f1d1a1;--line:#eed9bc25;--pad:23px;position:absolute;z-index:3;right:max(16px,env(safe-area-inset-right));top:calc(clamp(26px,5.1vh,70px) + 60px + env(safe-area-inset-top));width:338px;max-height:calc(100% - clamp(26px,5.1vh,70px) - 95px - env(safe-area-inset-top));overflow:hidden;border:1px solid #ecce9c47;border-radius:22px;background:linear-gradient(116deg,#1d2437da,#0a0e1ae8 53%,#12101de3);backdrop-filter:blur(26px) saturate(.85);-webkit-backdrop-filter:blur(26px) saturate(.85);box-shadow:0 18px 70px #0006,inset 0 1px #fff1;font-size:13px;letter-spacing:.075em;color:#ecebf1}
+#atelier:not([hidden]){display:flex;flex-direction:column;animation:reveal-look .32s ease-out both}
+#atelier :focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+.atelier-top,.atelier-actions,.looks-head,#looks,#environment summary{display:flex;align-items:center;justify-content:space-between}
+.atelier-top,.atelier-actions{flex-shrink:0;padding:0 var(--pad)}
+.atelier-top{height:78px}
+.atelier-top h2{font:400 21px/1.2 STZhongsong,SimSun,serif;letter-spacing:.18em;margin:0;color:#fff2de}
+.atelier-top small{display:block;font:10px/1.2 Georgia,serif;letter-spacing:.25em;margin:7px 0 0 1px;color:#ebcca1}
+#atelier-close{width:33px;height:33px;margin-right:-5px;color:#dfd8d1;border-radius:50%}
+#atelier-close:hover{background:#ffffff12}
+#atelier-close svg{width:18px}
+.atelier-scroll{padding:0 var(--pad);overscroll-behavior:contain;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#e8cba947 transparent}
+.looks-head{border-top:1px solid var(--line);padding:12px 0 5px}
+.looks-head strong{font-weight:400;color:var(--gold);font-size:14px;line-height:26px;letter-spacing:.14em}
+.looks-head button{font-size:12px;letter-spacing:.02em;color:#bbbcc9;min-height:26px}
+.looks-head button:hover,.looks-head button[aria-pressed=true]{color:var(--gold)}
+#looks{padding:2px 0 13px;margin:0 -4px}
+#looks button{flex:0 1 42px;min-width:0;aspect-ratio:1;grid-template-columns:100%;position:relative;border-radius:50%;transition:transform .2s}
+#looks i{display:block;width:72%;aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 28% 23%,#fff 1%,#ffffff69 6%,transparent 20%),linear-gradient(148deg,transparent 31%,#ffffff4d 35%,transparent 45%),radial-gradient(ellipse at 62% 90%,var(--rim) -6%,transparent 30%),radial-gradient(circle at 57% 69%,var(--shine) -15%,var(--gem) 45%,#10152d 94%);box-shadow:inset 0 0 0 1px #ffffff5c,inset -2px -3px 6px #04082669,0 3px 9px #01031788}
+#looks button:before{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid transparent}
+#looks button[aria-pressed=true]:before{border-color:var(--gold);box-shadow:0 0 13px #ebc49325}
+#tones,#levels,#environment{border-top:1px solid var(--line)}
+.tone-row{grid-template-columns:26px 1fr 75px 14px;gap:6px;width:100%;height:38px;text-align:left;justify-items:start}
+.tone-row i{width:21px;height:21px;border-radius:6px;background:var(--tone);box-shadow:inset 0 0 0 1px #fff4}
+.tone-row code{font:12px/1 Consolas,monospace;letter-spacing:.05em;justify-self:end;color:#c7c9d8;margin-right:6px}
+.tone-row:hover code,.tone-row[aria-expanded=true] code,.tone-row[aria-expanded=true] span{color:var(--gold)}
+.tone-row svg,#environment svg{width:15px;height:15px;color:#babac7;transition:transform .2s}
+.tone-row[aria-expanded=true] svg,#environment[open] svg{transform:rotate(180deg)}
+.level-row{display:grid;grid-template-columns:79px minmax(55px,1fr) 37px;align-items:center;gap:8px;height:35px}
+.level-row output{font:13px/1 Consolas,monospace;text-align:right;color:var(--gold);letter-spacing:0}
+.level-row input{width:100%;margin:0;height:28px;appearance:none;cursor:pointer;background:linear-gradient(to right,#b48c63,var(--gold) var(--amount),#ffffff2b var(--amount)) center/100% 2px no-repeat}
+.level-row input::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:#ffe7c2;box-shadow:0 0 8px #ffcf805c,0 0 0 2px #261d12aa}
+.level-row input::-moz-range-thumb{width:11px;height:11px;border:0;border-radius:50%;background:#ffe7c2;box-shadow:0 0 8px #ffcf805c}
+#environment summary{height:43px;cursor:pointer;list-style:none;color:#d4d5df;letter-spacing:.11em}
+#environment summary::-webkit-details-marker{display:none}
+#environment summary:hover,#defaults:hover{color:var(--gold)}
+.atelier-actions{position:relative;gap:16px;height:72px;border-top:1px solid var(--line);background:#0001}
+#defaults{display:flex;gap:6px;align-items:center;height:36px;color:#d4d2d8}
+#defaults svg{width:16px}
+#save-look{width:49%;height:37px;letter-spacing:.16em;border-radius:19px;color:#271e16;background:linear-gradient(105deg,#fce5c3,#e1b987);box-shadow:0 3px 15px #0003}
+#save-look:hover{filter:brightness(1.08)}
+#look-message:empty{display:none}
+#look-message:not(:empty){position:absolute;left:50%;bottom:calc(100% + 4px);transform:translate(-50%);white-space:nowrap;background:#101424f7;color:#ffe6c2;border:1px solid #ffe4bf47;border-radius:24px;padding:8px 16px;pointer-events:none;box-shadow:0 4px 26px #0009}
+
+@media(hover:hover){
+  #looks button:hover{transform:translateY(-2px)}
 }
 
-#rose-host #atelier:not([hidden]) {
-  display: flex;
+@media(max-height:815px){
+  #atelier{--pad:19px;top:calc(clamp(26px,5.1vh,70px) + 54px);max-height:calc(100% - clamp(26px,5.1vh,70px) - 70px)}
+  .atelier-top{height:64px}
+  .looks-head{padding:7px 0 2px}
+  #looks{padding-bottom:8px}
+  .tone-row{height:33px}
+  .level-row{height:30px}
+  #environment summary{height:36px}
+  .atelier-actions{height:58px}
 }
 
-#rose-host .atelier-top,
-#rose-host .looks-head,
-#rose-host .atelier-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+@media(max-width:1000px){
+  #atelier{width:min(318px,43%);--pad:17px;right:16px}
+  .level-row{grid-template-columns:73px 1fr 34px}
 }
 
-#rose-host .atelier-top,
-#rose-host .atelier-scroll,
-#rose-host .atelier-actions {
-  padding: 14px 16px;
+@media(max-width:800px)and (orientation:portrait){
+  #atelier{right:50%;translate:50% 0;top:auto;bottom:0;width:min(100%,490px);height:48%;max-height:48%;border-radius:22px 22px 0 0;--pad:clamp(16px,6vw,30px);padding-bottom:env(safe-area-inset-bottom)}
+  .atelier-top{height:53px}
+  .atelier-top h2{font-size:19px}
+  .atelier-top small{display:inline-block;margin:0 0 0 11px;font-size:9px;letter-spacing:.16em}
+  .atelier-actions{height:57px}
+  .tone-row{height:38px}
+  .level-row{height:34px}
+  .looks-head{padding:7px 0 3px}
+  #looks{padding:0 0 9px}
 }
 
-#rose-host .atelier-scroll {
-  overflow: auto;
-  flex: 1;
+@media(max-height:540px)and (orientation:landscape){
+  #atelier{top:10px;max-height:calc(100% - 20px);width:min(318px,49%);--pad:14px}
+  .atelier-top,.atelier-actions{height:49px}
+  .atelier-top small{display:none}
 }
 
-#rose-host #atelier h2 {
-  margin: 0;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  font-size: 18px;
+@media(prefers-reduced-motion:reduce){
+  #atelier:not([hidden]){animation:none}
 }
 
-#rose-host #atelier h2 small,
-#rose-host #look-name {
-  display: block;
-  margin-top: 4px;
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  color: #e7c99a;
-}
-
-#rose-host #atelier-close,
-#rose-host .atelier-actions button,
-#rose-host #restore-look {
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid rgba(231, 201, 154, 0.46);
-  background: transparent;
-  color: inherit;
-  padding: 0 12px;
-}
-
-#rose-host #looks,
-#rose-host #tones,
-#rose-host #levels,
-#rose-host #extra-levels {
+#atelier-close {
   display: grid;
-  gap: 8px;
+  place-items: center;
 }
 
-#rose-host #looks {
-  grid-template-columns: repeat(8, 1fr);
-  margin: 12px 0;
+#rose-host .jewel img {
+  filter: drop-shadow(0 0 6px rgba(255, 214, 158, 0.35));
 }
 
-#rose-host #looks button {
-  aspect-ratio: 1;
-  border-radius: 999px;
-  border: 1px solid transparent;
-  background: radial-gradient(circle at 30% 30%, var(--shine, #fff), var(--gem, #285bda) 55%, #081018);
-}
-
-#rose-host #looks button[aria-pressed="true"] {
-  box-shadow: 0 0 0 1px #e7c99a;
-}
-
-#rose-host .tone-row,
-#rose-host .level {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 10px;
-  width: 100%;
-  text-align: left;
+/* —— 调色台内部的按钮与行基础样式（与 V1 保持一致） —— */
+#atelier button {
+  font: inherit;
   color: inherit;
-  background: transparent;
-  border: 0;
-  border-top: 1px solid rgba(231, 201, 154, 0.16);
-  padding: 8px 0;
-}
-
-#rose-host .level input,
-#rose-host #atelier input[type="range"] {
-  grid-column: 1 / -1;
-  width: 100%;
-  accent-color: #e7c99a;
-}
-
-#rose-host #environment summary {
   cursor: pointer;
-  letter-spacing: 0.16em;
-  color: #e7c99a;
-  margin-top: 8px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  letter-spacing: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (max-width: 760px) {
-  #rose-host #atelier {
-    top: auto;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: min(52dvh, 460px);
-    border-radius: 18px 18px 0 0;
-  }
+#atelier .level-row {
+  display: grid;
+  grid-template-columns: 79px minmax(55px, 1fr) 37px;
+  align-items: center;
+  gap: 8px;
+  height: 35px;
+}
+
+#atelier .tone-row {
+  display: grid;
+  align-items: center;
+  justify-items: start;
+}
+
+/* 调色台打开时，把底部生长按钮与操作提示让出来 */
+body:has(#atelier:not([hidden])) #bloom,
+body:has(#atelier:not([hidden])) #reset,
+body:has(#atelier:not([hidden])) .hint {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
 }
