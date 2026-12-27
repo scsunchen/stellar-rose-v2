@@ -153,34 +153,54 @@ export function StellarApp() {
         parseInt(h.slice(5, 7), 16) / 255,
       ];
     };
+    // 三路颜色在内核里是"相对基准色"的位移量，位移过大会让雾、星云、水面整体偏色，
+    // 所以只取目标色与基准色之间的一小段，既看得出色相，又不炸
+    const BASE: Record<string, [number, number, number]> = {
+      petalTint: [0.157, 0.357, 0.855],
+      refractionTint: [0.341, 0.808, 1],
+      edgeTint: [1, 0.824, 0.588],
+    };
     const setColor = (key: string, hex: string) => {
-      const target = u?.[key]?.value as { setRGB?: (r: number, g: number, b: number) => void } | undefined;
+      // 内核里这三路颜色是 Vector3（不是 Color），只认 set()
+      const target = u?.[key]?.value as
+        | { setRGB?: (r: number, g: number, b: number) => void; set?: (r: number, g: number, b: number) => void }
+        | undefined;
       const [r, g, b] = rgb(hex);
-      target?.setRGB?.(r, g, b);
+      const base = BASE[key] ?? [r, g, b];
+      const w = 0.34;
+      const out: [number, number, number] = [
+        base[0] + (r - base[0]) * w,
+        base[1] + (g - base[1]) * w,
+        base[2] + (b - base[2]) * w,
+      ];
+      if (typeof target?.setRGB === "function") target.setRGB(...out);
+      else target?.set?.(...out);
     };
     const setNum = (key: string, v: number) => {
       const target = u?.[key];
       if (target) target.value = v;
     };
+    // 内核等级通道吃的是映射后的真实量（0–2 量级），不是 0–100 的 UI 刻度：
+    // 这里把 0–1 的观感值换算成安全区间，避免过曝
     setColor("petalTint", next.petal);
     setColor("refractionTint", next.transmit);
     setColor("edgeTint", next.rim);
     setNum("grade", next.grade);
-    setNum("goldStrength", next.warmGain);
-    setNum("clarity", next.glass);
-    setNum("galaxyLevel", next.galaxy);
-    setNum("glowLevel", next.glow);
-    setNum("exposureLevel", next.exposure);
-    setNum("mistLevel", next.mist);
-    setNum("floorLevel", next.ripple);
+    setNum("goldStrength", next.rimAmt * 1.45);
+    setNum("clarity", next.glass * 1.02);
+    setNum("galaxyLevel", next.galaxy * 1.25);
+    setNum("glowLevel", next.glow * 1.2);
+    setNum("exposureLevel", 0.38 + next.exposure * 0.52);
+    setNum("mistLevel", next.mist * 1.2);
+    setNum("floorLevel", next.ripple * 1.2);
     // 深海调色层与银河带：都由调色卡带出，不再单独占按钮
     const n = next.nacht;
     const band = next.band;
     // 冷偏 + 去洋红打底：所有卡片都把底光里的紫收向深空蓝，避免"紫雾感"
-    const cool = 0.46 + n * 0.2 + next.skyDark * 0.12;
-    const soot = 0.42 + n * 0.24 + next.skyDark * 0.1 - next.grade * 0.16;
-    const sat = 1.06 + n * 0.05;
-    const gold = 0.16 + Math.max(0, next.warmGain - 1) * 0.3;
+    const cool = Math.min(0.62, next.cool + n * 0.12);
+    const soot = Math.min(0.7, next.amb + n * 0.12);
+    const sat = 1 + next.amb * 0.12;
+    const gold = 0.06 + Math.max(0, next.warmGain - 1) * 0.3;
     win.__roseSetPalette?.([cool, soot, sat, gold]);
     win.__roseSetSky?.([band * 0.95, 1.1 + band * 0.5, band * 1.15, band * 0.5]);
   }
