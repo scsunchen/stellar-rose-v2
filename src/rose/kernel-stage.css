@@ -255,3 +255,144 @@ body:has(#atelier:not([hidden])) .hint {
   pointer-events: none;
   transition: opacity 0.25s ease;
 }
+
+/* ---------- 三色取色板（展开花瓣主色/折射光色/边缘光色后可拖动选色） ----------
+   这段样式来自 V1 皮肤 rose-skin.css，此前迁移时漏掉，导致展开后色板不可见 */
+#tones .rose-picker {
+  margin: 3px 0 8px;
+}
+
+.rose-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px 14px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid #e7c28a26;
+  background: #03061570;
+  letter-spacing: normal;
+}
+
+.rose-picker .rp-field,
+.rose-picker .rp-hue {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  outline-offset: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rose-picker .rp-field {
+  grid-column: 1 / -1;
+  height: 100px;
+  cursor: crosshair;
+  border-radius: 6px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent),
+    var(--rp-tone);
+  box-shadow: inset 0 0 0 1px #fff2;
+}
+
+.rose-picker .rp-hue {
+  height: 30px;
+  cursor: ew-resize;
+  border-radius: 5px;
+}
+
+.rose-picker .rp-hue:before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 7px;
+  border-radius: 8px;
+  transform: translateY(-50%);
+  box-shadow: inset 0 0 0 1px #fff2;
+  background: linear-gradient(90deg, red, #ff0, #0f0, #0ff, #00f, #f0f, red);
+}
+
+.rose-picker .rp-field:after,
+.rose-picker .rp-hue:after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fffaf0;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #05061091, 0 1px 5px #01030a80;
+}
+
+.rose-picker .rp-field:after {
+  left: var(--rp-s);
+  top: var(--rp-y);
+  background: var(--rp-color);
+}
+
+.rose-picker .rp-hue:after {
+  left: var(--rp-h);
+  top: 50%;
+  background: var(--rp-tone);
+}
+
+.rose-picker .rp-field:focus-visible,
+.rose-picker .rp-hue:focus-visible {
+  outline: 1px solid #f8d39d;
+}
+
+.rose-picker .rp-value {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px;
+  cursor: text;
+  border: 1px solid #eed6b738;
+  border-radius: 7px;
+  background: #090b17a6;
+}
+
+.rose-picker .rp-value:before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rp-color);
+  box-shadow: inset 0 0 0 1px #fff4;
+}
+
+.rose-picker .rp-value:focus-within {
+  border-color: #f5cf90a6;
+}
+
+.rose-picker .rp-value input {
+  width: 7.5ch;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  text-align: center;
+  font: 13px/1 Consolas, monospace;
+  color: #f6eadd;
+  background: transparent;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.rose-picker .rp-value input[aria-invalid="true"] {
+  color: #ffab94;
+}
+
+@media (pointer: coarse) {
+  .rose-picker .rp-value input {
+    font-size: 16px;
+    height: 34px;
+  }
+
+  .rose-picker .rp-hue {
+    height: 36px;
+  }
+}
