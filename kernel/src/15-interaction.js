@@ -155,13 +155,24 @@ function y0(e) {
       r >= 0 && s < 2.8 && (De.e = 0),
       Xt >= Wc && Qi("idle"))
   } else
-    ((De.charge = ei(De.charge + e * (it === "hold" ? 1 : -1.4))),
-      (De.open = 0.485 - (0.485 - 0.025) * Be(0, 1, De.charge)),
+    ((De.charge = ei(De.charge + e * (it === "hold" ? 0.62 : -1.4))),
+      // 长按蓄能时花苞微微张开，让内层花瓣依次露出来
+      (De.open =
+        it === "hold"
+          ? 0.03 + 0.1 * Be(0, 1, De.charge)
+          : 0.485 - (0.485 - 0.025) * Be(0, 1, De.charge)),
       (Xt = De.charge * Mn))
   ;((De.phase += e * t * (1 + De.peak * 3.22 + De.charge * 0.52)),
     (De.light = 1 - 0.31 * De.charge))
   let i = it === "growing" ? Ei / 10 : it === "hold" ? De.charge : Xt / Wc
   oi.style.setProperty("--progress", 1 - ei(i))
+  // 长按花心：蓄能按花瓣层由外向内点亮，松手后随绽放回落
+  let D_ = window.__roseDebug
+  D_ &&
+    D_.uniforms &&
+    D_.uniforms.holdGlow &&
+    (D_.uniforms.holdGlow.value =
+      it === "hold" ? ei(De.charge) : it === "playing" ? Math.max(0, 1 - Xt / Wc) : 0)
 }
 function jc() {
   let [e, t] = bi.values()

@@ -2,6 +2,7 @@ uniform vec2 resolution,blade,clipPlanes;
 uniform vec3 lamp,warmLamp,pointer,backlight;
 uniform vec3 petalTint,refractionTint,edgeTint;
 uniform float grade,goldStrength,clarity,dissolve;
+uniform float holdGlow;
 uniform vec4 breath;
 uniform float time,peak,charge,light,petalId,sweep,pulse,ignite,gather;
 uniform bool maskPass,capture;
@@ -177,6 +178,8 @@ void main(){
   vec3 g1=mix(vec3(.56,.83,1.),vec3(1.,.71,.37),.26+.74*a0);
   M0+=g1*f1*(.96*Z0+.19*E+.095*K0)*mix(1.,B,a0);
   i0+=M0*goldStrength;
+  float holdLit=smoothstep(blade.x-.02,blade.x+.21,holdGlow*1.24);
+  i0+=vec3(.38,.82,1.)*holdLit*G*(.24+.78*Z0)*(.42+.58*a0);
   vec3 h1=vec3(1.,.66,.31)*goldStrength;
   float i1=X*G*(.17+.83*a0)*(.40+.60*e1);
   float j1=e(dot(V,warmLamp)-.64,.076);

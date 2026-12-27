@@ -43,5 +43,9 @@ window.$36 = function (e) {
       r.render(De, yi),
       d || document.body.classList.toggle("in-bloom", Ei >= 8.8 && it !== "returning"))
   }
+  window.__roseLookState = () => t.snapshot().look
+  window.__roseApplyLook = (h) => {
+    t.apply && t.apply(h)
+  }
   return (xa(), i.start(c, l, e.viewer), i)
 }

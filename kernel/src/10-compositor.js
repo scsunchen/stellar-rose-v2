@@ -37,6 +37,8 @@ function u0(e, t, i) {
       inflow: { value: 0 },
       sweep: { value: 0 },
       ignite: { value: 0 },
+      // 长按花心蓄能：按花瓣层由外向内逐层透亮
+      holdGlow: { value: 0 },
       release: { value: 0 },
       parallax: { value: new F() },
       backlight: { value: new F() },

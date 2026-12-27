@@ -23,6 +23,24 @@ const CHANNELS = [
 
 type Channel = (typeof CHANNELS)[number]["key"];
 
+/** 把配色对象压成 base64url，塞进分享链接的 ?look= */
+function encodeLook(look: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(look));
+  let bin = "";
+  bytes.forEach((b) => (bin += String.fromCharCode(b)));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeLook(raw: string) {
+  try {
+    const bin = atob(raw.replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes)) as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export function StellarApp() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<StellarEngine | null>(null);
@@ -43,6 +61,7 @@ export function StellarApp() {
   const [note, setNote] = useState("");
   const [booted, setBooted] = useState(false);
   const [savedShot, setSavedShot] = useState(false);
+  const [shareMsg, setShareMsg] = useState("");
 
   useEffect(() => {
     const saved = readSaved();
@@ -54,13 +73,22 @@ export function StellarApp() {
       window.matchMedia("(pointer: coarse)").matches ||
       window.matchMedia("(hover: none)").matches ||
       navigator.maxTouchPoints > 0;
-    setHint(coarse ? "拖动旋转 · 双击推近" : "拖动旋转 · 滚轮缩放 · 双击推近");
+    setHint(
+      coarse
+        ? "拖动旋转 · 双击推近 · 长按花心点亮花瓣"
+        : "拖动旋转 · 滚轮缩放 · 双击推近 · 长按花心点亮花瓣",
+    );
     const mq = window.matchMedia("(max-width: 760px)");
     const onMq = () => setMobile(mq.matches);
     onMq();
     mq.addEventListener("change", onMq);
     let dead = false;
     void mountRoseKernel().then(() => {
+      const shared = new URLSearchParams(location.search).get("look");
+      const restored = shared ? decodeLook(shared) : null;
+      if (restored) {
+        (window as unknown as { __roseApplyLook?: (v: unknown) => void }).__roseApplyLook?.(restored);
+      }
       window.setTimeout(() => setBooted(true), 900);
     });
 
@@ -267,17 +295,56 @@ export function StellarApp() {
     if (press.long) engineRef.current?.cancelHold();
   }
 
-  function saveWallpaper() {
-    const shot = (window as unknown as { __roseShot?: (t?: string) => string | null }).__roseShot?.("image/png");
-    if (!shot) return;
-    const a = document.createElement("a");
-    a.href = shot;
-    a.download = `星河玫瑰-${lookRef.current.name}-${Date.now()}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  function flash(text: string) {
+    setShareMsg(text);
     setSavedShot(true);
-    window.setTimeout(() => setSavedShot(false), 1800);
+    window.setTimeout(() => {
+      setSavedShot(false);
+      setShareMsg("");
+    }, 2200);
+  }
+
+  async function shareRose() {
+    const win = window as unknown as {
+      __roseShot?: (t?: string) => string | null;
+      __roseLookState?: () => unknown;
+    };
+    const shot = win.__roseShot?.("image/png");
+    const look = win.__roseLookState?.();
+    const url = new URL(location.href);
+    url.hash = "";
+    if (look) url.searchParams.set("look", encodeLook(look));
+    const link = url.toString();
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+
+    if (shot) {
+      try {
+        const blob = await (await fetch(shot)).blob();
+        const file = new File([blob], "stellar-rose.png", { type: "image/png" });
+        if (nav.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: "星河玫瑰", text: `星河玫瑰 · 我的配色 ${link}` });
+          flash("已分享");
+          return;
+        }
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "星河玫瑰", text: "星河玫瑰 · 我的配色", url: link });
+        flash("已分享");
+        return;
+      } catch (err) {
+        if ((err as DOMException)?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      flash("配色链接已复制，发给朋友即可同款");
+    } catch {
+      flash("地址栏链接即为分享地址");
+    }
   }
 
   return (
@@ -304,14 +371,17 @@ export function StellarApp() {
           >
             {sound ? <VolumeIcon /> : <MuteIcon />}
           </button>
-          <button className="icon-btn" aria-label="保存壁纸" onClick={saveWallpaper}>
-            {savedShot ? <CheckIcon /> : <DownloadIcon />}
+          <button className="icon-btn" aria-label="分享这张玫瑰" onClick={() => void shareRose()}>
+            {savedShot ? <CheckIcon /> : <ShareIcon />}
           </button>
           <button className="icon-btn" aria-label={fs ? "退出全屏" : "全屏"} onClick={() => void toggleFullscreen()}>
             <FullIcon />
           </button>
         </div>
         <p className="hint">{hint}</p>
+        <p className={shareMsg ? "share-note show" : "share-note"} role="status">
+          {shareMsg}
+        </p>
       </div>
       <div className={booted ? "boot done" : "boot"} aria-hidden={booted}>
         <div className="boot-inner">
@@ -466,6 +536,16 @@ function DownloadIcon() {
       <path d="M12 4v10" />
       <path d="M8.4 10.6L12 14.2l3.6-3.6" />
       <path d="M5 17.4h14" />
+    </svg>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 15.5V4.2" />
+      <path d="M8.2 7.8 12 4l3.8 3.8" />
+      <path d="M5.2 13.4v5.2a1.4 1.4 0 0 0 1.4 1.4h10.8a1.4 1.4 0 0 0 1.4-1.4v-5.2" />
     </svg>
   );
 }

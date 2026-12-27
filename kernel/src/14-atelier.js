@@ -144,6 +144,11 @@ function x0(e, t, i) {
     {
       uniforms: l,
       snapshot: () => ({ look: { ...p }, autoCycle: !1 }),
+      // V2：按外部传入的配色对象平滑过渡（用于分享链接还原配色）
+      apply(R) {
+        let W = kc(R)
+        W && v(W)
+      },
       p() {
         m = null
         for (let R of pa) l[R].value = xn(R, p[R])

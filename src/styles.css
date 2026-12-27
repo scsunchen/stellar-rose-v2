@@ -149,6 +149,32 @@
   color: var(--color-faint);
 }
 
+.share-note {
+  position: absolute;
+  left: 50%;
+  bottom: max(58px, calc(env(safe-area-inset-bottom) + 52px));
+  transform: translate(-50%, 6px);
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  color: rgba(236, 244, 255, 0.94);
+  background: rgba(14, 22, 36, 0.72);
+  border: 1px solid rgba(154, 196, 255, 0.28);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  z-index: 20;
+}
+
+.share-note.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 .grow-wrap {
   position: absolute;
   left: 50%;
